@@ -381,3 +381,8 @@ Every family project publishes to npm; the project's own surfaces did not always
 - **Announcement.** `docs/discussions/announcing-v1.4.0.md` lands with the cut, trailing-slash permalink, and its row at the top of `docs/discussions/index.md` (2026-12-02). The post is written against the shipped arc: session capture, overlay-free canon, the walk baseline, the docs SEO repair, and the npm parity gate.
 - **What 1.4.0 carries.** `spot --session` (#121), `overlay: clean` (#78), `walk --json` baseline (#114), the npm parity gate teeth, the release-post backfill + permalink fix + index rework, the npm link parity pass, and the 2026-12-02 pin/docs audit (`poststruct 1.3.1`, the retired `ssr.noExternal`).
 - **Gates.** `npm test` 266 (247 pass / 0 fail / 19 skipped) and `npm run check` green; `prestruct build` 9/9 pages.
+
+### 2026-12-02 - session: Agent time adopted
+
+- `AGENTS.md` carries the Agent time policy (railyard#125) near the top, before the working-policies list. Prose policy, not a battery check.
+- Gates: `npm test` and `npm run check` green.
