@@ -65,7 +65,7 @@ export default {
       changefreq: 'weekly',
       meta: {
         title: 'Packs | eyestruct',
-        description: 'The adversarial surface: 47 pack cases over the real CLI, a 53/53 hostile-attack leg, and a committed verdict ledger a regression fails loudly.',
+        description: 'The adversarial surface: 48 pack cases over the real CLI, a 53/53 hostile-attack leg, and a committed verdict ledger a regression fails loudly.',
       },
     },
     {
