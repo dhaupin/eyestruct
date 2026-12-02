@@ -362,3 +362,12 @@ Every family project publishes to npm; the project's own surfaces did not always
 - **Proof.** A new npm-parity test proves each shipped surface links the published `package.json` name, so a rename or a dropped surface reds instead of shipping a package nobody can find.
 - **Battery + lint:docs green.**
 - **No version bump.**
+
+---
+
+### 2026-12-02 - session: the pins and the docs surfaces audited against the tree
+
+- **Pins.** `poststruct` `1.2.0 -> 1.3.1` (the only family dep behind); `crashtest ^1.4.0`, `freestruct ^1.5.0`, `packstruct 1.1.3`, and web `prestruct ^1.6.0` were already the current cuts. Lock re-resolved; `npm test` 266 (242 pass / 0 fail / 24 skipped) and `npm run check` green.
+- **Web fiction retired.** `AGENTS.md` still described the prestruct git-sha pin, `vite ^5.4.0`, and a required `ssr.noExternal` - all three were stale. The workaround was proven dead, not assumed: `prestruct build` renders 9/9 with the entry removed on prestruct 1.6.0 / vite 8.4, so `web/vite.config.js` drops it and the AGENTS bullet now names the registry pin, the current versions, and the 9/9 receipt.
+- **Docs fiction retired.** `docs/start.md` still listed `packstruct 1.0.0` / `crashtest ^1.1.0` / `freestruct ^1.1.0`; it now lists the tree's pins. `docs/freestruct.config.yml` named 1.2.0 as "the pinned lane version" (it is 1.5.0). `docs/reasons.md` said "The 30 codes freeze" while the table and the lib carry 33; the sentence is numberless now, so the table stays the only count.
+- **Announcements verified, not invented.** The 1.3.2 post is the version on npm (published 2026-11-13), its index row is present, the page serves 200, and the sitemap lists it. The Unreleased 1.4.0 arc has no post on purpose: a post for a version npm does not serve is fiction by promotion. The 1.4.0 cut, when the owner opens the gate, gets the post in the same commit.
