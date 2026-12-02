@@ -224,6 +224,49 @@ test('canon-slot naming: ratify.slotDir is THE one reader (the walk-lap drift ro
   // one - the canon slot dir is named by the path slug + view, stated here.
 })
 
+test('walk baseline: the #114 pairing is a field read, and slot: does NOT move the canon dir', () => {
+  // eyestruct#114 asked for one object per row carrying the baseline each
+  // candidate should be compared against, so pairing is a field read rather
+  // than a re-derivation of the canon dir rule at review time. `baselineFor`
+  // is that read, and it resolves THROUGH ratify.slotDir - the named reader -
+  // so walk owns no second copy of the rule.
+  const { baselineFor, candidateName } = require('../lib/walk.js')
+  const dir = tmpdir()
+  run(['init', '--browser-image', 'contract:1', '--renderer', 'resvg@2.6.2'], dir)
+  const m = { file: path.join(dir, 'labs', '.eyes', 'manifest.yml') }
+  const eyes = path.join(dir, 'labs', '.eyes')
+  const slot = (rel) => fs.mkdirSync(path.join(eyes, rel), { recursive: true })
+
+  // Nothing committed yet: null, never a fabricated path - "nothing to
+  // compare" and "compared and identical" must not read alike.
+  assert.equal(baselineFor(m, { path: '/', view: 'desktop-1280' }, dir), null)
+
+  slot('home/desktop-1280')
+  fs.writeFileSync(path.join(eyes, 'home/desktop-1280/current.png'), 'x')
+  assert.equal(
+    baselineFor(m, { path: '/', view: 'desktop-1280' }, dir),
+    path.join('labs', '.eyes', 'home', 'desktop-1280', 'current.png'),
+    'the root baseline resolves to the home slot dir, which is where ratify cuts it'
+  )
+
+  // The divergence the issue actually hit, now stated as the contract: a
+  // `slot:` override names the CANDIDATE only. The canon dir keeps following
+  // the path, so the row still pairs with the baseline it is compared against.
+  slot('chapters-performative-identity/desktop-1280')
+  fs.writeFileSync(path.join(eyes, 'chapters-performative-identity/desktop-1280/current.png'), 'x')
+  const row = { path: '/chapters/performative-identity/', slot: 'chapter-i', view: 'desktop-1280' }
+  assert.equal(
+    baselineFor(m, row, dir),
+    path.join('labs', '.eyes', 'chapters-performative-identity', 'desktop-1280', 'current.png'),
+    'slot: names the candidate, never the canon dir'
+  )
+  assert.equal(
+    candidateName({ ...row, theme: 'light' }),
+    'walk__chapter-i_desktop-1280_light.png',
+    'the candidate keeps the override, so the two names differ BY DESIGN'
+  )
+})
+
 test('ledger jail: unreadable / non-array / missing-field / wave-shape / path-escape rows all refuse by name', () => {
   const dir = tmpdir()
   run(['init', '--browser-image', 'jail:1', '--renderer', 'resvg@2.6.2'], dir)

@@ -4,7 +4,34 @@ All notable changes to eyestruct will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.4.0] - 2026-11-03
+
+### Added: `walk --json` carries the baseline each candidate pairs with
+
+`walk` named candidates after the manifest slot while baselines were named
+after the route, so pairing the two meant re-reading `manifest.yml` and
+re-deriving the canon directory rule at review time (eyestruct#114). On a
+25-row matrix that took a manifest parse plus a throwaway script; the
+alternative was one browser launch per route.
+
+Each `--json` row now carries `baseline`: the committed
+`labs/.eyes/<slot>/<view>/current.png` the candidate is meant to be compared
+against, or `null` when that slot has no committed frame yet - so "nothing to
+compare" never reads like "compared and identical". It resolves through
+`ratify.slotDir`, the named canon-slot reader, so walk owns no second copy of
+the rule. The printed line carries the same pairing (`vs <baseline>`, or
+`(no baseline)`), so the human lane gets the answer too.
+
+Worth stating plainly, because the issue's framing invited the opposite fix:
+the candidate name and the baseline path are DIFFERENT namespaces on purpose.
+`candidateName` defaults `/` to `root` (the khf-wp run-root contract, pinned
+because existing run roots read that name) while the canon dir defaults it to
+`home`, and a row's `slot:` override names the candidate only. Making
+`slotDir` honor `slot:` would rename every canon directory for the rows that
+set the field - a 2.0 semantic change - and the contract leg already states
+that `slot:` is a walk-candidate concern, not a canon-slot one. So this closes
+the half of #114 that was a real gap (the pairing was unreadable) and leaves
+the half that was not (the two names disagreeing by design).
 
 ### Fixed: the npm parity gate had no teeth (it passed with the link deleted)
 
