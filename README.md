@@ -13,6 +13,7 @@ eyestruct gate                                       # CI: exit 1 on unexplained
 eyestruct serve <dir> [--port N]                     # the instance primitive: serve a baked tree, host-shaped headers
 eyestruct spot <url> [--viewport WxH] [--theme T]    # one capture to READ WITH YOUR OWN VISION (agent eyes)
 eyestruct spot <url> --headers labs/.eyes/hdrs       # authenticated capture: send the headers a signed-in browser would
+eyestruct spot --session ws://127.0.0.1:9222/...    # a LIVE page: connect, capture, never navigate or close
 eyestruct mcp                                        # stdio MCP surface, same calls as tools
 ```
 

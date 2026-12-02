@@ -196,8 +196,8 @@ function census() {
 }
 
 test('census: the truths the leg derives are non-empty and agree with the receipted counts', () => {
-  assert.equal(TRUTHS['reason-codes'], 31, 'lib/reasons.js CODES census must stay 31 until a counted change lands (ADOPT_TARGET_NOT_ARTIFACT joined 2026-10-29 as the slot-vs-artifact refusal, carrier receipted in eye-adapter)')
-  assert.equal(TRUTHS['pack cases'], 47, 'packs/eye-ledger.json rows census must stay 47 until a counted change lands (the capture-correctness carrier - eye-spa-dist, the five React/Vite SPA-dist checks - joined 2026-11-04, eyestruct#60, carrier-first before the chromium lane)')
+  assert.equal(TRUTHS['reason-codes'], 33, 'lib/reasons.js CODES census must stay 33 until a counted change lands (SESSION_UNREACHABLE + SESSION_NO_PAGE joined 2026-12-02 with the live-session capture, eyestruct#121, carrier receipted in eye-adapter)')
+  assert.equal(TRUTHS['pack cases'], 48, 'packs/eye-ledger.json rows census must stay 48 until a counted change lands (session-capture-rides-the-carrier joined 2026-12-02 with eyestruct#121)')
   assert.equal(TRUTHS['hostile findings'], 53, 'labs/crashledger.json findings census must stay 53 until a counted change lands (the bundle archive class joined 2026-11-01, crashtest#43 - 8 hostile bundle shapes in eye-cli-contract)')
   assert.equal(TRUTHS['mcp tools'], 10, 'lib/mcp.js TOOLS census must stay 10 until a counted change lands (spot joined 2026-10-28 with the agents-vision loop, one minor bump)')
   assert.equal(TRUTHS['cli verbs'], 13, 'bin/eyestruct.js COMMANDS census must stay 13 until a counted change lands (serve + spot joined 2026-10-28, one minor bump)')
