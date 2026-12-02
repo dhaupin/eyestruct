@@ -122,10 +122,13 @@ test('session refusals: a target without a session, auth flags, and a dead endpo
   }
 })
 
-test('live session: the capture sees a mutation made after load, and the page is not navigated', { skip: noChrome }, async (t) => {
+test('live session: the capture sees a mutation made after load, and the page is not navigated', { skip: noChrome }, async () => {
   const dir = eyesHome()
-  const page = path.join(dir, 'page.html')
-  fs.writeFileSync(page, `<!doctype html><html><body style="margin:0;background:#fff">
+  let chrome = null
+  let browser = null
+  try {
+    const page = path.join(dir, 'page.html')
+    fs.writeFileSync(page, `<!doctype html><html><body style="margin:0;background:#fff">
 <div id="state" style="font:32px monospace;padding:24px">BEFORE</div>
 <script>
   setTimeout(function () {
@@ -134,74 +137,84 @@ test('live session: the capture sees a mutation made after load, and the page is
   }, 300)
 </script>
 </body></html>`)
-  const { chrome, ws } = await launch(dir)
-  t.after(() => { try { chrome.kill('SIGKILL') } catch {} })
+    const launched = await launch(dir)
+    chrome = launched.chrome
+    browser = await puppeteer().connect({ browserWSEndpoint: launched.ws })
+    const live = await browser.newPage()
+    await live.goto('file://' + page)
+    await live.waitForFunction('window.__mutations === 1', { timeout: 15000 })
 
-  const browser = await puppeteer().connect({ browserWSEndpoint: ws })
-  t.after(() => { try { browser.disconnect() } catch {} })
-  const live = await browser.newPage()
-  await live.goto('file://' + page)
-  await live.waitForFunction('window.__mutations === 1', { timeout: 15000 })
+    const out = run(['spot', '--session', launched.ws, '--json'], dir)
+    assert.equal(out.code, 0, out.stderr)
+    const view = JSON.parse(out.stdout)
+    assert.equal(view.exec, 'session')
+    assert.equal(view.session, true)
+    assert.equal(view.url, 'file://' + page)
+    assert.ok(view.bytes >= 1024, 'a real frame, not a blank one')
+    assert.ok(view.elementsMapped >= 1, 'the map covers the live DOM')
+    assert.match(view.viewport, /^\d+x\d+$/)
 
-  const out = run(['spot', '--session', ws, '--json'], dir)
-  assert.equal(out.code, 0, out.stderr)
-  const view = JSON.parse(out.stdout)
-  assert.equal(view.exec, 'session')
-  assert.equal(view.session, true)
-  assert.equal(view.url, 'file://' + page)
-  assert.ok(view.bytes >= 1024, 'a real frame, not a blank one')
-  assert.ok(view.elementsMapped >= 1, 'the map covers the live DOM')
-  assert.match(view.viewport, /^\d+x\d+$/)
-
-  const after = await live.evaluate(() => ({
-    mutations: window.__mutations,
-    text: document.getElementById('state').textContent,
-    overlay: !!document.getElementById('eyestruct-overlay'),
-    url: location.href,
-  }))
-  assert.equal(after.url, 'file://' + page, 'the capture must not navigate the live page')
-  assert.equal(after.mutations, 1, 'a navigation would have reset the mutation flag')
-  assert.equal(after.text, 'AFTER-MUTATION')
-  assert.equal(after.overlay, false, 'the overlay must be removed from the live page')
-
-  fs.rmSync(dir, { recursive: true, force: true })
+    const after = await live.evaluate(() => ({
+      mutations: window.__mutations,
+      text: document.getElementById('state').textContent,
+      overlay: !!document.getElementById('eyestruct-overlay'),
+      url: location.href,
+    }))
+    assert.equal(after.url, 'file://' + page, 'the capture must not navigate the live page')
+    assert.equal(after.mutations, 1, 'a navigation would have reset the mutation flag')
+    assert.equal(after.text, 'AFTER-MUTATION')
+    assert.equal(after.overlay, false, 'the overlay must be removed from the live page')
+  } finally {
+    if (browser) { try { browser.disconnect() } catch {} }
+    if (chrome) { try { chrome.kill('SIGKILL') } catch {} }
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
 
-test('live session: --session-target picks the tab, and no match refuses by name', { skip: noChrome }, async (t) => {
+test('live session: --session-target picks the tab, and no match refuses by name', { skip: noChrome }, async () => {
   const dir = eyesHome()
-  fs.writeFileSync(path.join(dir, 'one.html'), '<!doctype html><body><div id="one">ONE</div></body>')
-  fs.writeFileSync(path.join(dir, 'two.html'), '<!doctype html><body><div id="two">TWO</div></body>')
-  const { chrome, ws } = await launch(dir)
-  t.after(() => { try { chrome.kill('SIGKILL') } catch {} })
+  let chrome = null
+  let browser = null
+  try {
+    fs.writeFileSync(path.join(dir, 'one.html'), '<!doctype html><body><div id="one">ONE</div></body>')
+    fs.writeFileSync(path.join(dir, 'two.html'), '<!doctype html><body><div id="two">TWO</div></body>')
+    const launched = await launch(dir)
+    chrome = launched.chrome
+    browser = await puppeteer().connect({ browserWSEndpoint: launched.ws })
+    const one = await browser.newPage()
+    await one.goto('file://' + path.join(dir, 'one.html'))
+    const two = await browser.newPage()
+    await two.goto('file://' + path.join(dir, 'two.html'))
 
-  const browser = await puppeteer().connect({ browserWSEndpoint: ws })
-  t.after(() => { try { browser.disconnect() } catch {} })
-  const one = await browser.newPage()
-  await one.goto('file://' + path.join(dir, 'one.html'))
-  const two = await browser.newPage()
-  await two.goto('file://' + path.join(dir, 'two.html'))
+    const out = run(['spot', '--session', launched.ws, '--session-target', 'two.html', '--json'], dir)
+    assert.equal(out.code, 0, out.stderr)
+    const view = JSON.parse(out.stdout)
+    assert.equal(view.url, 'file://' + path.join(dir, 'two.html'), 'the target must pick the second tab')
+    assert.equal(view.elementsMapped, 1)
 
-  const out = run(['spot', '--session', ws, '--session-target', 'two.html', '--json'], dir)
-  assert.equal(out.code, 0, out.stderr)
-  const view = JSON.parse(out.stdout)
-  assert.equal(view.url, 'file://' + path.join(dir, 'two.html'), 'the target must pick the second tab')
-  assert.equal(view.elementsMapped, 1)
-
-  const miss = run(['spot', '--session', ws, '--session-target', 'nope.html'], dir)
-  assert.equal(miss.code, 1)
-  assert.match(miss.stderr, /SESSION_NO_PAGE/)
-  assert.match(miss.stderr, /nope\.html/)
-
-  fs.rmSync(dir, { recursive: true, force: true })
+    const miss = run(['spot', '--session', launched.ws, '--session-target', 'nope.html'], dir)
+    assert.equal(miss.code, 1)
+    assert.match(miss.stderr, /SESSION_NO_PAGE/)
+    assert.match(miss.stderr, /nope\.html/)
+  } finally {
+    if (browser) { try { browser.disconnect() } catch {} }
+    if (chrome) { try { chrome.kill('SIGKILL') } catch {} }
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
 
-test('live session: a browser with no page refuses SESSION_NO_PAGE', { skip: noChrome }, async (t) => {
+test('live session: a browser with no page refuses SESSION_NO_PAGE', { skip: noChrome }, async () => {
   const dir = eyesHome()
-  const { chrome, ws } = await launch(dir)
-  t.after(() => { try { chrome.kill('SIGKILL') } catch {} })
-  const res = run(['spot', '--session', ws], dir)
-  assert.equal(res.code, 1)
-  assert.match(res.stderr, /SESSION_NO_PAGE/)
-  assert.equal(reasons.CODES.SESSION_NO_PAGE, 1)
-  fs.rmSync(dir, { recursive: true, force: true })
+  let chrome = null
+  try {
+    const launched = await launch(dir)
+    chrome = launched.chrome
+    const res = run(['spot', '--session', launched.ws], dir)
+    assert.equal(res.code, 1)
+    assert.match(res.stderr, /SESSION_NO_PAGE/)
+    assert.equal(reasons.CODES.SESSION_NO_PAGE, 1)
+  } finally {
+    if (chrome) { try { chrome.kill('SIGKILL') } catch {} }
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
