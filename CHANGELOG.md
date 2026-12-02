@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
+1.4.0 is the session-and-canon cut. `spot` can capture a page a browser is already showing (`--session`), a route can cut its canon with the element-id overlay off (`overlay: clean`), and `walk --json` names the baseline each candidate pairs with. The docs lane also stops hiding its release posts from the SEO pipeline, and the npm parity gate checks each named surface instead of any surface.
+
 ### Changed (2026-12-02)
 
 - **The family pins and the docs surfaces moved to the current cuts.** `poststruct` `1.2.0 -> 1.3.1` - the eye packs run the shipped auditor, the bump changes finding ORDER only, and the 48-case ledger still reconciles. The web rig drops the retired `ssr.noExternal`: on `prestruct ^1.6.0` / `vite ^8.4.0` the engine's SSR registry holds one router instance, and `prestruct build` renders 9/9 pages without the workaround. The docs truth moved with the pins: `docs/start.md` carries `packstruct 1.1.3`, `crashtest ^1.4.0`, `freestruct ^1.5.0`; `docs/freestruct.config.yml` names the 1.5.0 lane; and `docs/reasons.md` stops hand-copying the code count (the table has 33 rows, the lib is the census).
