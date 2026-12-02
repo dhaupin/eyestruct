@@ -371,3 +371,13 @@ Every family project publishes to npm; the project's own surfaces did not always
 - **Web fiction retired.** `AGENTS.md` still described the prestruct git-sha pin, `vite ^5.4.0`, and a required `ssr.noExternal` - all three were stale. The workaround was proven dead, not assumed: `prestruct build` renders 9/9 with the entry removed on prestruct 1.6.0 / vite 8.4, so `web/vite.config.js` drops it and the AGENTS bullet now names the registry pin, the current versions, and the 9/9 receipt.
 - **Docs fiction retired.** `docs/start.md` still listed `packstruct 1.0.0` / `crashtest ^1.1.0` / `freestruct ^1.1.0`; it now lists the tree's pins. `docs/freestruct.config.yml` named 1.2.0 as "the pinned lane version" (it is 1.5.0). `docs/reasons.md` said "The 30 codes freeze" while the table and the lib carry 33; the sentence is numberless now, so the table stays the only count.
 - **Announcements verified, not invented.** The 1.3.2 post is the version on npm (published 2026-11-13), its index row is present, the page serves 200, and the sitemap lists it. The Unreleased 1.4.0 arc has no post on purpose: a post for a version npm does not serve is fiction by promotion. The 1.4.0 cut, when the owner opens the gate, gets the post in the same commit.
+
+---
+
+### 2026-12-02 - session: the 1.4.0 cut
+
+- **Owner gate.** "Let's do it, if eyestruct is good to go we can cut v1.4.0."
+- **Version surfaces.** `package.json`, `package-lock.json`, `web/package.json`, `web/package-lock.json`, and the README status line all read 1.4.0. `CHANGELOG.md` folds the `[Unreleased]` arc under `## [1.4.0] - 2026-12-02` and leaves a fresh empty `[Unreleased]` on top.
+- **Announcement.** `docs/discussions/announcing-v1.4.0.md` lands with the cut, trailing-slash permalink, and its row at the top of `docs/discussions/index.md` (2026-12-02). The post is written against the shipped arc: session capture, overlay-free canon, the walk baseline, the docs SEO repair, and the npm parity gate.
+- **What 1.4.0 carries.** `spot --session` (#121), `overlay: clean` (#78), `walk --json` baseline (#114), the npm parity gate teeth, the release-post backfill + permalink fix + index rework, the npm link parity pass, and the 2026-12-02 pin/docs audit (`poststruct 1.3.1`, the retired `ssr.noExternal`).
+- **Gates.** `npm test` 266 (247 pass / 0 fail / 19 skipped) and `npm run check` green; `prestruct build` 9/9 pages.
