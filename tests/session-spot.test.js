@@ -59,7 +59,14 @@ function chromePath() {
 }
 
 const CHROME = chromePath()
-const noChrome = CHROME ? false : 'no chrome on this machine - set EYESTRUCT_BROWSER to run the live-session cases'
+// The engine is CommonJS and loads puppeteer-core with require(); that works
+// on node >= 20.19 (require(ESM)). On an older floor it refuses by name, so
+// the live cases skip there with the reason rather than pretending.
+let PUPPETEER_OK = false
+try { require('puppeteer-core'); PUPPETEER_OK = true } catch {}
+const liveSkip = !CHROME
+  ? 'no chrome on this machine - set EYESTRUCT_BROWSER to run the live-session cases'
+  : (!PUPPETEER_OK ? 'puppeteer-core is ESM-only and this node cannot require() it (needs >= 20.19); the CJS engine refuses it the same way' : false)
 
 function launch(dir) {
   const chrome = spawn(CHROME, [
@@ -88,6 +95,18 @@ function puppeteer() {
   return require('puppeteer-core')
 }
 
+function killChrome(chrome) {
+  return new Promise((resolve) => {
+    if (!chrome || chrome.exitCode !== null || chrome.signalCode !== null) return resolve()
+    chrome.once('exit', () => resolve())
+    try { chrome.kill('SIGKILL') } catch { resolve() }
+  })
+}
+
+function cleanup(dir) {
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+}
+
 test('session flags are on the spot allowlist and the MCP schema', () => {
   assert.ok(/'--session'/.test(bin.match(/spot: \[[^\]]*\]/)[0]), 'spot must allow --session')
   assert.ok(/'--session-target'/.test(bin.match(/spot: \[[^\]]*\]/)[0]), 'spot must allow --session-target')
@@ -97,7 +116,7 @@ test('session flags are on the spot allowlist and the MCP schema', () => {
   assert.ok(spot.inputSchema.anyOf, 'spot must accept url OR session, not demand both')
 })
 
-test('session refusals: a target without a session, auth flags, and a dead endpoint', () => {
+test('session refusals: a target without a session, and auth flags on a live session', () => {
   const dir = eyesHome()
   try {
     const t = run(['spot', '--session-target', 'x'], dir)
@@ -109,20 +128,27 @@ test('session refusals: a target without a session, auth flags, and a dead endpo
     assert.equal(a.code, 1)
     assert.match(a.stderr, /already authenticated/)
 
-    const dead = run(['spot', '--session', 'ws://127.0.0.1:1', '--json'], dir)
-    assert.equal(dead.code, 2, 'a dead endpoint is a setup/capability failure')
-    assert.match(dead.stderr, /SESSION_UNREACHABLE/)
-    assert.match(dead.stderr, /could not connect to ws:\/\/127\.0\.0\.1:1/)
-
     const bad = run(['spot', '--session', 'ws://127.0.0.1:1', '--format', 'jpeg'], dir)
     assert.equal(bad.code, 1)
     assert.match(bad.stderr, /BAD_FLAG_VALUE/, 'the capture jail must fire before the connect')
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
+    cleanup(dir)
   }
 })
 
-test('live session: the capture sees a mutation made after load, and the page is not navigated', { skip: noChrome }, async () => {
+test('session refusals: a dead endpoint is SESSION_UNREACHABLE at exit 2', { skip: PUPPETEER_OK ? false : 'puppeteer-core is not require()-able on this node' }, () => {
+  const dir = eyesHome()
+  try {
+    const dead = run(['spot', '--session', 'ws://127.0.0.1:1', '--json'], dir)
+    assert.equal(dead.code, 2, 'a dead endpoint is a setup/capability failure')
+    assert.match(dead.stderr, /SESSION_UNREACHABLE/)
+    assert.match(dead.stderr, /could not connect to ws:\/\/127\.0\.0\.1:1/)
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('live session: the capture sees a mutation made after load, and the page is not navigated', { skip: liveSkip }, async () => {
   const dir = eyesHome()
   let chrome = null
   let browser = null
@@ -166,12 +192,12 @@ test('live session: the capture sees a mutation made after load, and the page is
     assert.equal(after.overlay, false, 'the overlay must be removed from the live page')
   } finally {
     if (browser) { try { browser.disconnect() } catch {} }
-    if (chrome) { try { chrome.kill('SIGKILL') } catch {} }
-    fs.rmSync(dir, { recursive: true, force: true })
+    await killChrome(chrome)
+    cleanup(dir)
   }
 })
 
-test('live session: --session-target picks the tab, and no match refuses by name', { skip: noChrome }, async () => {
+test('live session: --session-target picks the tab, and no match refuses by name', { skip: liveSkip }, async () => {
   const dir = eyesHome()
   let chrome = null
   let browser = null
@@ -198,12 +224,12 @@ test('live session: --session-target picks the tab, and no match refuses by name
     assert.match(miss.stderr, /nope\.html/)
   } finally {
     if (browser) { try { browser.disconnect() } catch {} }
-    if (chrome) { try { chrome.kill('SIGKILL') } catch {} }
-    fs.rmSync(dir, { recursive: true, force: true })
+    await killChrome(chrome)
+    cleanup(dir)
   }
 })
 
-test('live session: a browser with no page refuses SESSION_NO_PAGE', { skip: noChrome }, async () => {
+test('live session: a browser with no page refuses SESSION_NO_PAGE', { skip: liveSkip }, async () => {
   const dir = eyesHome()
   let chrome = null
   try {
@@ -214,7 +240,7 @@ test('live session: a browser with no page refuses SESSION_NO_PAGE', { skip: noC
     assert.match(res.stderr, /SESSION_NO_PAGE/)
     assert.equal(reasons.CODES.SESSION_NO_PAGE, 1)
   } finally {
-    if (chrome) { try { chrome.kill('SIGKILL') } catch {} }
-    fs.rmSync(dir, { recursive: true, force: true })
+    await killChrome(chrome)
+    cleanup(dir)
   }
 })
