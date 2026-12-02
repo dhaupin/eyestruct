@@ -72,7 +72,7 @@ function launch(dir) {
   const chrome = spawn(CHROME, [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
     '--remote-debugging-port=0', '--user-data-dir=' + path.join(dir, 'profile'),
-  ], { stdio: ['ignore', 'ignore', 'pipe'] })
+  ], { stdio: ['ignore', 'ignore', 'pipe'], detached: true })
   return new Promise((resolve, reject) => {
     let buf = ''
     const timer = setTimeout(() => reject(new Error('chrome never printed its DevTools endpoint: ' + buf)), 30000)
@@ -95,16 +95,22 @@ function puppeteer() {
   return require('puppeteer-core')
 }
 
+// Chrome's renderer/zygote children outlive the parent and keep writing the
+// profile; kill the whole group (detached launch) and wait, then retry the
+// rmdir. Cleanup is best-effort: a temp dir must never turn a green assertion
+// red.
 function killChrome(chrome) {
   return new Promise((resolve) => {
-    if (!chrome || chrome.exitCode !== null || chrome.signalCode !== null) return resolve()
-    chrome.once('exit', () => resolve())
-    try { chrome.kill('SIGKILL') } catch { resolve() }
+    if (!chrome || chrome.exitCode !== null) return resolve()
+    const done = () => resolve()
+    chrome.once('exit', done)
+    try { process.kill(-chrome.pid, 'SIGKILL') } catch { try { chrome.kill('SIGKILL') } catch {} }
+    setTimeout(done, 5000)
   })
 }
 
 function cleanup(dir) {
-  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 }) } catch {}
 }
 
 test('session flags are on the spot allowlist and the MCP schema', () => {
