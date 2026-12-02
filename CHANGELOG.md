@@ -4,7 +4,7 @@ All notable changes to eyestruct will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.4.0] - 2026-11-03
+## [Unreleased]
 
 ### Added: `walk --json` carries the baseline each candidate pairs with
 
@@ -32,6 +32,11 @@ set the field - a 2.0 semantic change - and the contract leg already states
 that `slot:` is a walk-candidate concern, not a canon-slot one. So this closes
 the half of #114 that was a real gap (the pairing was unreadable) and leaves
 the half that was not (the two names disagreeing by design).
+
+This rides `Unreleased` rather than a cut: the family is holding promotions
+to `main`, and the publish lane is tag-driven - a bumped version without a
+tag would claim a release npm does not serve. The version moves when the
+gate opens.
 
 ### Fixed: the npm parity gate had no teeth (it passed with the link deleted)
 
