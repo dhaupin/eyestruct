@@ -10,6 +10,79 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **`spot --session`: capture a page a browser is already showing (eyestruct#121).** `spot` was URL-only: launch, navigate, screenshot. A session whose state is a journey (a game client, a canvas, a form you filled in) cannot be addressed by URL, so a consumer had to invent its own capture path. `spot --session <ws-endpoint-or-cdp-url>` now CONNECTS to a running browser, picks the page (`--session-target SUB` by URL substring; only real `http(s)`/`file:` pages are targets), captures the current DOM with the same one-evaluate map + screenshot body URL mode uses, and leaves: the overlay element is removed after the shot and the browser is DISCONNECTED, never closed. An absent `--viewport` keeps and reports the page's own size; a stated one is applied. `--headers`/`--cookie` refuse (a live session is already authenticated). Two named refusals: `SESSION_UNREACHABLE` (exit 2) and `SESSION_NO_PAGE` (exit 1). The MCP `spot` tool carries `session`/`session_target` (`url` and `session` are alternatives), and the `eye-adapter` carrier case landed first (`session-capture-rides-the-carrier`). The receipt: a real headless session mutates the page after load, and the capture sees the mutation with `window.__mutations` still standing - a navigation would have reset it. 33 reason codes, 48 pack verdicts.
 
+### Added: `overlay: clean` cuts an annotation-free canon (eyestruct#78)
+
+The element-id overlay is a mapping aid, not part of the page - but it was baked
+into every committed baseline, so a consumer gating on the page's own pixels had
+no way to cut canon without it. creadev proved the cost by holding at 0.9.0 for
+a reason that had nothing to do with its own code.
+
+A route row now carries `overlay: clean` to cut that route's canon (and its walk
+candidate) with the annotation off. It is a route key, not a flag: canon is a
+committed artifact, so the decision travels with the route rather than
+depending on who ran the cut. `ratify`, `walk`, and the MCP lane all read it
+through one owner (`manifest.noOverlayFor`), so a candidate can never be cut
+differently from the canon it pairs with - which was the worse trap the issue
+named. The vocabulary is exactly `clean` and `annotated`; anything else refuses
+`MANIFEST_CORRUPT`. Absent the key every lane keeps the annotated default, so
+existing canon stays byte-identical and nothing moves silently.
+
+### Added: `walk --json` carries the baseline each candidate pairs with
+
+`walk` named candidates after the manifest slot while baselines were named
+after the route, so pairing the two meant re-reading `manifest.yml` and
+re-deriving the canon directory rule at review time (eyestruct#114). On a
+25-row matrix that took a manifest parse plus a throwaway script; the
+alternative was one browser launch per route.
+
+Each `--json` row now carries `baseline`: the committed
+`labs/.eyes/<slot>/<view>/current.png` the candidate is meant to be compared
+against, or `null` when that slot has no committed frame yet - so "nothing to
+compare" never reads like "compared and identical". It resolves through
+`ratify.slotDir`, the named canon-slot reader, so walk owns no second copy of
+the rule. The printed line carries the same pairing (`vs <baseline>`, or
+`(no baseline)`), so the human lane gets the answer too.
+
+Worth stating plainly, because the issue's framing invited the opposite fix:
+the candidate name and the baseline path are DIFFERENT namespaces on purpose.
+`candidateName` defaults `/` to `root` (the khf-wp run-root contract, pinned
+because existing run roots read that name) while the canon dir defaults it to
+`home`, and a row's `slot:` override names the candidate only. Making
+`slotDir` honor `slot:` would rename every canon directory for the rows that
+set the field - a 2.0 semantic change - and the contract leg already states
+that `slot:` is a walk-candidate concern, not a canon-slot one. So this closes
+the half of #114 that was a real gap (the pairing was unreadable) and leaves
+the half that was not (the two names disagreeing by design).
+
+This rides `Unreleased` rather than a cut: the family is holding promotions
+to `main`, and the publish lane is tag-driven - a bumped version without a
+tag would claim a release npm does not serve. The version moves when the
+gate opens.
+
+### Fixed: the npm parity gate had no teeth (it passed with the link deleted)
+
+The gate claimed to prove every surface advertises the package on npm, but it
+asked only whether *any* of several surfaces carried a link
+(`hits.length > 0`). A footer rewrite or a rebrand sweep that drops the link
+from the docs layout left the test green, because a nav file still had one.
+Measured, not assumed: deleting the npm link from `docs/_layouts/default.html`
+and rerunning the old gate gave 3 pass, 0 fail.
+
+The gate is now one predicate over an explicit `REQUIRED` list, so each named
+surface is checked on its own, and it resolves all three lawful link shapes to
+their real source of truth: the literal URL, `{ site.npm_url }` against
+`docs/_config.yml`, and `{ site.title }` against the docs title. A templated
+link is only accepted while the value it interpolates names the package.
+Two mutation tests prove it bites: a stripped surface is refused, and a link
+naming another package is refused.
+
+Measured after the change: clean tree 6 pass / 0 fail, and the same deleted-link
+fixture now gives 2 fail. eyestruct is CommonJS, so the gate is .test.js under tests/.
+
+### 2026-11-14 - the npm package link joins every surface (parity pass)
+
+eyestruct already linked npm on the docs footer, docs nav, and landing nav. This adds `tests/npm-parity.test.js` to hold that state: it proves every surface links the published `package.json` name, so a rename or a dropped surface reds instead of shipping a package nobody can find. No version bump.
+
 ### Changed (2026-11-13)
 
 - **The discussions index is now a release-announcements index, not a file census.** It read `## The index` over bare filenames (`| [announcing-v0.9.0] | 0.9.0 | yes |`) - a directory listing. It now reads `## The announcements`: one row per published release, newest first, each linking the announcement by its title with the npm publish date and a one-line "what it carried". The page, its title, and its nav label are "Release announcements" now. The `docs/index.md` blurb follows ("the release trail: what shipped, and when"). The claim-inventory table below is untouched - its counts stay the census's. A new biting test keeps the index and the tree in lockstep: one row per `announcing-*.md`, one file per row, each row linking the trailing-slash form (drop a row or add a post without one, and it reds).

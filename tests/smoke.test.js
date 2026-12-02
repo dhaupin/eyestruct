@@ -1270,6 +1270,50 @@ maybeBrowser('mcp: gate output is captured, never written raw into the transport
   assert.match(String(text.gate.verdict || ''), /all explained/)
 })
 
+maybeBrowser('ratify cuts the canon the route row asks for, and walk pairs with it (eyestruct#78)', async () => {
+  const dir = tmpdir()
+  run(['init'], dir)
+  const mfile = path.join(dir, 'labs/.eyes', 'manifest.yml')
+  const eyes = path.join(dir, 'labs/.eyes')
+  // walk and ratify both want an http(s) surface or --serve; the fixture is
+  // one page, so stand it up as a served tree rather than hand-rolling a server.
+  const dist = path.join(dir, 'dist')
+  fs.mkdirSync(dist, { recursive: true })
+  fs.copyFileSync(path.join(__dirname, 'fixtures', 'look-fixture.html'), path.join(dist, 'index.html'))
+
+  // One route, cut with the annotation off, via the committed key.
+  fs.writeFileSync(
+    mfile,
+    fs.readFileSync(mfile, 'utf8').replace(/- path: \/  /, '- path: /  overlay: clean  ')
+  )
+
+  const w = run(['walk', '--serve', 'dist', '--viewport', '800x600'], dir)
+  assert.strictEqual(w.code, 0, w.stderr)
+  const cand = path.join(dir, 'labs/.eyes-candidates')
+  const cleanCand = fs.readFileSync(path.join(cand, fs.readdirSync(cand).find((f) => f.endsWith('.png'))))
+
+  // The clean candidate must differ from the annotated default on this
+  // fixture (the overlay really is pixels), or the rest proves nothing.
+  const dirty = await engine.capture({ url: 'file://' + path.join(dist, 'index.html'), argv: [], pin: {}, viewport: '800x600' })
+  assert.ok(!cleanCand.equals(Buffer.from(dirty.png)), 'the clean walk candidate is byte-identical to an annotated frame - the key did not reach the engine')
+
+  // Install that candidate as canon and let ratify reproduce it. A route
+  // reading `overlay: clean` must reproduce its OWN frame byte-identically;
+  // if ratify ignored the key it would capture annotated pixels and read
+  // DIFFERS forever, which is exactly the trap #78 describes.
+  const slot = path.join(eyes, 'home', 'desktop-1280')
+  fs.mkdirSync(slot, { recursive: true })
+  fs.writeFileSync(path.join(slot, 'current.png'), cleanCand)
+  const r = run(['ratify', '--serve', 'dist', '--viewport', '800x600'], dir)
+  assert.strictEqual(r.code, 0, `ratify could not reproduce its own clean canon:\n${r.stdout}\n${r.stderr}`)
+  assert.ok(!/DIFFERS/.test(r.stdout + r.stderr), 'a clean canon read DIFFERS against itself')
+
+  // And the pairing the walk row advertises is the file ratify just proved.
+  const wj = JSON.parse(run(['walk', '--serve', 'dist', '--viewport', '800x600', '--json'], dir).stdout)
+  assert.strictEqual(wj.rows[0].baseline, path.join('labs/.eyes', 'home', 'desktop-1280', 'current.png'))
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
 maybeBrowser('ratify: byte-identical slots ride append-only rows; drift is named, never edited', () => {
   const dir = tmpdir()
   run(['init'], dir)
