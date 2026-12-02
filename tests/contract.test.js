@@ -209,6 +209,49 @@ test('manifest jail: a pin row / route row that breaks the subset refuses MANIFE
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
+test('overlay key (eyestruct#78): only the two named words parse, and every canon lane reads it through one owner', () => {
+  const dir = tmpdir()
+  run(['init', '--browser-image', 'jail:1', '--renderer', 'resvg@2.6.2'], dir)
+  const mfile = path.join(dir, 'labs', '.eyes', 'manifest.yml')
+  const original = fs.readFileSync(mfile, 'utf8')
+  const manifest = require('../lib/manifest.js')
+
+  // The default is annotated, and it is the default because every existing
+  // committed canon was cut that way - absent the key, nothing moves.
+  assert.equal(manifest.read(dir, {}).routes[0].overlay, undefined)
+  assert.equal(manifest.noOverlayFor(manifest.read(dir, {}).routes[0]), false)
+
+  // The two named words are the whole vocabulary.
+  fs.writeFileSync(mfile, original.replace('- path: /  ', '- path: /  overlay: clean  '))
+  assert.equal(manifest.noOverlayFor(manifest.read(dir, {}).routes[0]), true)
+  fs.writeFileSync(mfile, original.replace('- path: /  ', '- path: /  overlay: annotated  '))
+  assert.equal(manifest.noOverlayFor(manifest.read(dir, {}).routes[0]), false)
+
+  // Anything else is a corruption shape, refused through the REAL parse path
+  // before any lane can act on it - a typo must not silently keep the
+  // annotation and then cut a canon that can never pair.
+  for (const bad of ['none', 'Clean', 'no', '0', '../x']) {
+    fs.writeFileSync(mfile, original.replace('- path: /  ', `- path: /  overlay: ${bad}  `))
+    const r = run(['gate'], dir)
+    assert.strictEqual(r.code, 2, `overlay: ${bad} should refuse`)
+    assert.match(r.stderr, /overlay must be "clean" or "annotated"/)
+  }
+
+  // The one-owner rule: no canon lane re-derives the decision inline. This is
+  // the assertion that would have caught the original #78 gap, where ratify
+  // and walk both simply never passed the option.
+  const canon = ['ratify.js', 'walk.js', 'mcp.js']
+  for (const f of canon) {
+    const src = fs.readFileSync(path.join(REPO, 'lib', f), 'utf8')
+    assert.match(src, /noOverlayFor\(/, `${f} must read the route decision through manifest.noOverlayFor`)
+    assert.ok(
+      !/noOverlay:\s*route\.overlay/.test(src),
+      `${f} re-derives the overlay decision inline instead of reading it through the one owner`
+    )
+  }
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
 test('canon-slot naming: ratify.slotDir is THE one reader (the walk-lap drift round)', () => {
   // Three hand-copies of this derivation used to live in look.js (routeSlot),
   // mcp.js (slotOfFirst), and ratify.js (slotDir) - one truth, three owners,

@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added: `overlay: clean` cuts an annotation-free canon (eyestruct#78)
+
+The element-id overlay is a mapping aid, not part of the page - but it was baked
+into every committed baseline, so a consumer gating on the page's own pixels had
+no way to cut canon without it. creadev proved the cost by holding at 0.9.0 for
+a reason that had nothing to do with its own code.
+
+A route row now carries `overlay: clean` to cut that route's canon (and its walk
+candidate) with the annotation off. It is a route key, not a flag: canon is a
+committed artifact, so the decision travels with the route rather than
+depending on who ran the cut. `ratify`, `walk`, and the MCP lane all read it
+through one owner (`manifest.noOverlayFor`), so a candidate can never be cut
+differently from the canon it pairs with - which was the worse trap the issue
+named. The vocabulary is exactly `clean` and `annotated`; anything else refuses
+`MANIFEST_CORRUPT`. Absent the key every lane keeps the annotated default, so
+existing canon stays byte-identical and nothing moves silently.
+
 ### Added: `walk --json` carries the baseline each candidate pairs with
 
 `walk` named candidates after the manifest slot while baselines were named
