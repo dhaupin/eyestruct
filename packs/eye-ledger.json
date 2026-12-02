@@ -44,6 +44,11 @@
       "verdict": "PASSED"
     },
     {
+      "pack": "eye-adapter",
+      "id": "session-capture-rides-the-carrier",
+      "verdict": "PASSED"
+    },
+    {
       "pack": "eye-bundle",
       "id": "bundle-tarball-missing-refused",
       "verdict": "REFUSED",

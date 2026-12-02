@@ -1,6 +1,6 @@
 {
   "name": "eyestruct",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "Eyes for production agents: deterministic look / look-diff with a committed visual memory (labs/.eyes/) that CI can gate. Process-per-look; the only surviving state is git state.",
   "license": "MIT",
   "type": "commonjs",
@@ -52,12 +52,12 @@
     "@resvg/resvg-js": "^2.6.2"
   },
   "devDependencies": {
-    "crashtest": "^1.3.0",
-    "freestruct": "^1.3.0",
-    "packstruct": "1.1.0",
-    "poststruct": "1.1.0"
+    "crashtest": "^1.4.0",
+    "freestruct": "^1.5.0",
+    "packstruct": "1.1.3",
+    "poststruct": "1.3.1"
   },
   "dependencies": {
-    "puppeteer-core": "25.16.0"
+    "puppeteer-core": "25.17.0"
   }
 }

@@ -36,6 +36,7 @@ Inside the library, `fail()` throws; only the CLI boundary owns the process and 
 | `MISSING_INPUT` | a stated input file does not exist or is not readable (the `LEDGER_MISSING` shape, for artifact inputs) |
 | `PACKSTRUCT_MISSING` | packstruct is not installed in this repo - the pack lint lane never downloads one at request time |
 | `MCP_POST_MVP` | the MCP surface lands after the CLI receipts are proven |
+| `SESSION_UNREACHABLE` | the live session endpoint could not be reached - start the browser with remote debugging open, or drop `--session` |
 
 ## Drift and refusals (exit 1)
 
@@ -57,6 +58,7 @@ Inside the library, `fail()` throws; only the CLI boundary owns the process and 
 | `BAD_THEME` | theme must be dark or light |
 | `CAPTURE_BLOCKED` | the pinned browser could not complete the capture - the detail names the binary, the browser's own message, and (when the frame detached) the chrome-headless-shell hint, with a tail of the browser's stderr (eyestruct #53) |
 | `CAPTURE_TOO_SKELETAL` | the capture is implausibly small (a blank frame is not a look) |
+| `SESSION_NO_PAGE` | no open http(s)/file page in that session is a capture target - `--session-target` must match one |
 | `CROP_TARGET_MISSING` | the `--region` selector matched nothing on the page |
 | `CROP_TOO_BIG` | the `--region` selector is over the cheap-layer size cap |
 | `RASTER_BAD_XML` | the artifact does not parse as strict SVG or XML |
@@ -80,4 +82,4 @@ This page mirrors `lib/reasons.js` - the CODES + REASONS tables it emits from. D
 
 ## The stability law for this table
 
-The 30 codes freeze at 1.0.0 under the same rule the CLI verbs and the MCP tools carry: additive-first within 1.x (a new code is a minor bump plus a row here in the same commit), never a removal or a re-spelled semantic inside 1.x - those ride 2.0. The exit contract (0 green and explained / 1 drift and refusal / 2 setup and capability) is frozen for the life of 1.x. The count census in the battery compares any hand-copy code count against `Object.keys(CODES).length`, so the stale drift class cannot re-form here either.
+The code set freezes at 1.0.0 under the same rule the CLI verbs and the MCP tools carry: additive-first within 1.x (a new code is a minor bump plus a row here in the same commit), never a removal or a re-spelled semantic inside 1.x - those ride 2.0. The exit contract (0 green and explained / 1 drift and refusal / 2 setup and capability) is frozen for the life of 1.x. The count census in the battery compares any hand-copy code count against `Object.keys(CODES).length`, so the stale drift class cannot re-form here either.

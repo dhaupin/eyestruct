@@ -10,10 +10,10 @@
  * Every number on this page is a receipt from the dev tree at the time of
  * writing and is re-checked against shipped output before any release post
  * cites it (the discussions-index claim inventory holds the same list):
- * 47 pack cases / 6 packs (packs/eye-ledger.json, scripts/run-packs.cjs;
+ * 48 pack cases / 6 packs (packs/eye-ledger.json, scripts/run-packs.cjs;
  * eye-bundle covers the vendored checksummed browser lane),
  * the seeded 53/53 crashtest leg (labs/crashledger.json baseline),
- * 30 named reason-codes (lib/reasons.js), the two-dispatch canon lane
+ * 33 named reason-codes (lib/reasons.js), the two-dispatch canon lane
  * (.github/workflows/eyes-ratify.yml).
  */
 import { Link } from 'react-router-dom'
@@ -130,7 +130,7 @@ export default function Home() {
       <div className="section section-split">
         <div className="split-card">
           <h3>The eye polices itself</h3>
-          <p>47 adversarial pack cases over the real CLI, a second leg of 53
+          <p>48 adversarial pack cases over the real CLI, a second leg of 53
           hostile attacks (seeded, deterministic), and a committed verdict
           ledger: a NEW exploited case or any verdict regression fails CI.</p>
           <div className="cta-row">

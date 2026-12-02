@@ -25,8 +25,11 @@ Result of one round: `spot: labs/.eyes-candidates/spot-127.0.0.1__status_<ts>.pn
 |--------|-----------------|
 | `serve [dir]` | the instance primitive: serves a baked tree with the committed `_headers` rules host-shaped (exact paths, `*` prefixes, the miss path included); starter semantics, Ctrl-C stops |
 | `spot <url>` | one absolute capture saved to `labs/.eyes-candidates/spot-*.png` + the element map; candidate-only, canon stays CI-cut |
+| `spot --session <ws-endpoint>` | the same capture of a LIVE page: connect to a browser already running (a game client, a canvas, a form you filled in), never navigate, never close it - `--session-target SUB` picks the tab |
 
 Both refuse by name (the serve tree does not exist, the spot URL is absent, the pinned browser is unresolvable) - never a bare stack trace, always the 0-1-2 contract.
+
+When the state you need to see is not addressable by URL, the loop's target is a **session**, not a page: start the browser with remote debugging open (`chromium --remote-debugging-port=9222 ...`, the endpoint prints `ws://...`), drive the state you care about, then `spot --session <ws-endpoint>`. It connects, captures the page as it is now (same element map, same output shape), removes the overlay it drew, and disconnects - the page is left as it was found. An absent `--viewport` keeps and reports the page's own size, and `--headers`/`--cookie` refuse because the session is already authenticated (eyestruct#121).
 
 A capture is viewport-only and never scrolls, so a `loading="lazy"` image below the fold comes back blank at any extent. Add `--settle` when you are looking at something that lazy-loads (a footer map, a long gallery): the capture walks the document to the bottom, waits for the images to load, returns to the top, then shoots. A settled look that still finds unloaded images prints a NOTICE, so a blank plate is never mistaken for evidence (issue #27).
 

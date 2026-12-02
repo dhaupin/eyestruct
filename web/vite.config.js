@@ -3,11 +3,7 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   // The consumer-side rrdom shim is retired (eyestruct#14): prestruct's engine
-  // closes the react-router 7 seam itself. The engine's externalized default
-  // still splits the router into two module instances on this host
-  // (useLocation() outside a <Router>); keeping the router in the SSR registry
-  // via noExternal is what makes the single instance hold here.
-  ssr: { noExternal: ['react-router-dom', 'react-router'] },
+  // closes the react-router 7 seam itself, so no ssr.noExternal entry is needed.
   plugins: [react()],
   build: {
     outDir: 'dist',

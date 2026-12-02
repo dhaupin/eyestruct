@@ -189,8 +189,32 @@ const CASES = [
       return { code: 0, stderr: '' }
     },
   },
+  {
+    id: 'session-capture-rides-the-carrier',
+    claim: { verdict: 'PASSED' },
+    checks() {
+      const fs = require('fs')
+      const path = require('path')
+      const repo = path.resolve(__dirname, '../../..')
+      const mcp = fs.readFileSync(path.join(repo, 'lib/mcp.js'), 'utf8')
+      const spot = mcp.slice(mcp.indexOf("name: 'spot'"), mcp.indexOf('run: toolSpot'))
+      for (const field of ['session', 'session_target']) {
+        if (!new RegExp(`\\b${field}: \\{ type: 'string'`).test(spot)) return `the spot tool schema lost ${field}`
+      }
+      if (!/anyOf: \[\{ required: \['url'\] \}, \{ required: \['session'\] \}\]/.test(spot)) {
+        return 'the spot schema must accept url OR session, never demand both'
+      }
+      const bin = fs.readFileSync(path.join(repo, 'bin/eyestruct.js'), 'utf8')
+      const ledger = bin.match(/spot: \[[^\]]*\]/)
+      if (!ledger) return 'the spot flag ledger is missing'
+      for (const flag of ['--session', '--session-target']) {
+        if (!ledger[0].includes(`'${flag}'`)) return `the spot flag ledger lost ${flag}`
+      }
+      if (!/'--session', '--session-target'\]/.test(bin)) return 'the VALUE_FLAGS screen lost the session flags'
+      return null
+    },
+  },
 ]
-
 function run(ctx) {
   let ok = true
   const rows = []

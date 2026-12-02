@@ -55,6 +55,7 @@ Commands (each is one short process; the only surviving state is labs/.eyes/):
   walk <base-url> [--serve DIR] [--concurrency N] [--headers FILE] [--cookie V]  every route x viewport x theme, one pass (N captures race; default 1 = serial)
   serve [dir] [--port N] [--headers FILE]  serve a baked tree with host-shaped _headers (the instance primitive)
   spot <url> [--viewport WxH] [--theme T] [--region SEL] [--browser-exec P] [--no-overlay] [--full-page] [--settle] [--format png|webp] [--quality N] [--headers FILE] [--cookie V]  one capture saved to read with your own vision (labs/.eyes-candidates/spot-*.png)
+  spot --session WS [--session-target SUB] [...]  the same capture of a LIVE page: connect to a running browser, no navigation, no close
   ratify <base-url> [--serve DIR]        canon cut: re-capture every manifest route in the pinned env; byte-identical slots ride append-only ratify rows
   mcp                                stdio MCP surface (same verbs as tools)
 
@@ -151,7 +152,7 @@ async function main() {
     init: ['--browser-image', '--renderer', '--browser-bundle'],
     look: ['--viewport', '--theme', '--region', '--browser-exec', '--no-overlay', '--full-page', '--settle', '--format', '--quality', '--headers', '--cookie'],
     diff: ['--viewport', '--theme', '--region', '--browser-exec', '--against', '--headers', '--cookie'],
-    spot: ['--viewport', '--theme', '--region', '--browser-exec', '--no-overlay', '--full-page', '--settle', '--format', '--quality', '--headers', '--cookie'],
+    spot: ['--viewport', '--theme', '--region', '--browser-exec', '--no-overlay', '--full-page', '--settle', '--format', '--quality', '--headers', '--cookie', '--session', '--session-target'],
     walk: ['--viewport', '--theme', '--region', '--browser-exec', '--concurrency', '--headers', '--cookie', '--serve'],
     ratify: ['--viewport', '--theme', '--region', '--browser-exec', '--serve', '--headers'],
     adopt: ['--note', '--wave'],
@@ -189,7 +190,7 @@ async function main() {
   // never a "use the default": the falsy-empty fallback would silently
   // point the verb at the tree home instead of the stated one (the
   // crashtest leg's receipt - `--ledger=` used to exit 0 reading nothing).
-  const VALUE_FLAGS = ['--manifest', '--ledger', '--browser-image', '--renderer', '--browser-bundle', '--format', '--quality', '--headers', '--cookie', '--concurrency', '--serve']
+  const VALUE_FLAGS = ['--manifest', '--ledger', '--browser-image', '--renderer', '--browser-bundle', '--format', '--quality', '--headers', '--cookie', '--concurrency', '--serve', '--session', '--session-target']
   for (const flag of VALUE_FLAGS) {
     // Both spellings: the separated form (--ledger PATH) and the joined
     // form (--ledger=PATH) - the crashtest flood used the joined form and

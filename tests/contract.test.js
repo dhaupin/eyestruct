@@ -209,6 +209,49 @@ test('manifest jail: a pin row / route row that breaks the subset refuses MANIFE
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
+test('overlay key (eyestruct#78): only the two named words parse, and every canon lane reads it through one owner', () => {
+  const dir = tmpdir()
+  run(['init', '--browser-image', 'jail:1', '--renderer', 'resvg@2.6.2'], dir)
+  const mfile = path.join(dir, 'labs', '.eyes', 'manifest.yml')
+  const original = fs.readFileSync(mfile, 'utf8')
+  const manifest = require('../lib/manifest.js')
+
+  // The default is annotated, and it is the default because every existing
+  // committed canon was cut that way - absent the key, nothing moves.
+  assert.equal(manifest.read(dir, {}).routes[0].overlay, undefined)
+  assert.equal(manifest.noOverlayFor(manifest.read(dir, {}).routes[0]), false)
+
+  // The two named words are the whole vocabulary.
+  fs.writeFileSync(mfile, original.replace('- path: /  ', '- path: /  overlay: clean  '))
+  assert.equal(manifest.noOverlayFor(manifest.read(dir, {}).routes[0]), true)
+  fs.writeFileSync(mfile, original.replace('- path: /  ', '- path: /  overlay: annotated  '))
+  assert.equal(manifest.noOverlayFor(manifest.read(dir, {}).routes[0]), false)
+
+  // Anything else is a corruption shape, refused through the REAL parse path
+  // before any lane can act on it - a typo must not silently keep the
+  // annotation and then cut a canon that can never pair.
+  for (const bad of ['none', 'Clean', 'no', '0', '../x']) {
+    fs.writeFileSync(mfile, original.replace('- path: /  ', `- path: /  overlay: ${bad}  `))
+    const r = run(['gate'], dir)
+    assert.strictEqual(r.code, 2, `overlay: ${bad} should refuse`)
+    assert.match(r.stderr, /overlay must be "clean" or "annotated"/)
+  }
+
+  // The one-owner rule: no canon lane re-derives the decision inline. This is
+  // the assertion that would have caught the original #78 gap, where ratify
+  // and walk both simply never passed the option.
+  const canon = ['ratify.js', 'walk.js', 'mcp.js']
+  for (const f of canon) {
+    const src = fs.readFileSync(path.join(REPO, 'lib', f), 'utf8')
+    assert.match(src, /noOverlayFor\(/, `${f} must read the route decision through manifest.noOverlayFor`)
+    assert.ok(
+      !/noOverlay:\s*route\.overlay/.test(src),
+      `${f} re-derives the overlay decision inline instead of reading it through the one owner`
+    )
+  }
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
 test('canon-slot naming: ratify.slotDir is THE one reader (the walk-lap drift round)', () => {
   // Three hand-copies of this derivation used to live in look.js (routeSlot),
   // mcp.js (slotOfFirst), and ratify.js (slotDir) - one truth, three owners,
@@ -222,6 +265,49 @@ test('canon-slot naming: ratify.slotDir is THE one reader (the walk-lap drift ro
   assert.equal(slotDir({ path: '/!', view: 'tab-1024' }), 'page/tab-1024', 'a fully-dissolved path falls back to page')
   // slot: is a walk-candidate concern (walk.candidateName), NOT a canon-slot
   // one - the canon slot dir is named by the path slug + view, stated here.
+})
+
+test('walk baseline: the #114 pairing is a field read, and slot: does NOT move the canon dir', () => {
+  // eyestruct#114 asked for one object per row carrying the baseline each
+  // candidate should be compared against, so pairing is a field read rather
+  // than a re-derivation of the canon dir rule at review time. `baselineFor`
+  // is that read, and it resolves THROUGH ratify.slotDir - the named reader -
+  // so walk owns no second copy of the rule.
+  const { baselineFor, candidateName } = require('../lib/walk.js')
+  const dir = tmpdir()
+  run(['init', '--browser-image', 'contract:1', '--renderer', 'resvg@2.6.2'], dir)
+  const m = { file: path.join(dir, 'labs', '.eyes', 'manifest.yml') }
+  const eyes = path.join(dir, 'labs', '.eyes')
+  const slot = (rel) => fs.mkdirSync(path.join(eyes, rel), { recursive: true })
+
+  // Nothing committed yet: null, never a fabricated path - "nothing to
+  // compare" and "compared and identical" must not read alike.
+  assert.equal(baselineFor(m, { path: '/', view: 'desktop-1280' }, dir), null)
+
+  slot('home/desktop-1280')
+  fs.writeFileSync(path.join(eyes, 'home/desktop-1280/current.png'), 'x')
+  assert.equal(
+    baselineFor(m, { path: '/', view: 'desktop-1280' }, dir),
+    path.join('labs', '.eyes', 'home', 'desktop-1280', 'current.png'),
+    'the root baseline resolves to the home slot dir, which is where ratify cuts it'
+  )
+
+  // The divergence the issue actually hit, now stated as the contract: a
+  // `slot:` override names the CANDIDATE only. The canon dir keeps following
+  // the path, so the row still pairs with the baseline it is compared against.
+  slot('chapters-performative-identity/desktop-1280')
+  fs.writeFileSync(path.join(eyes, 'chapters-performative-identity/desktop-1280/current.png'), 'x')
+  const row = { path: '/chapters/performative-identity/', slot: 'chapter-i', view: 'desktop-1280' }
+  assert.equal(
+    baselineFor(m, row, dir),
+    path.join('labs', '.eyes', 'chapters-performative-identity', 'desktop-1280', 'current.png'),
+    'slot: names the candidate, never the canon dir'
+  )
+  assert.equal(
+    candidateName({ ...row, theme: 'light' }),
+    'walk__chapter-i_desktop-1280_light.png',
+    'the candidate keeps the override, so the two names differ BY DESIGN'
+  )
 })
 
 test('ledger jail: unreadable / non-array / missing-field / wave-shape / path-escape rows all refuse by name', () => {

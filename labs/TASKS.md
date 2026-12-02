@@ -1,5 +1,8 @@
 # eyestruct - rolling work log
 
+**2026-11-03 - the npm parity gate earned its teeth.** The family law is "a new law ships with a test", but this gate had stopped biting: it passed if any one of several surfaces carried the npm link, so a deleted footer link went unnoticed (measured: docs layout link removed, old gate 3 pass / 0 fail). Rewritten as a predicate over an explicit REQUIRED surface list, resolving the literal URL, {{ site.npm_url }} and {{ site.title }} against docs/_config.yml, with two mutation tests proving a stripped surface and a wrong-package link are both refused. Verified both ways: clean tree green, deleted link red (2 fail). eyestruct is CommonJS, so the gate is .test.js under tests/.
+
+
 - **The packs now ride the published tarball (2026-11-13, poststruct#79).** `package.json` `files` excluded `packs/`, so `npm pack` shipped zero pack bytes and `npm i eyestruct` installed a tree with no `node_modules/eyestruct/packs/` - the six eye packs (eye-adapter, eye-bundle, eye-ci-gate, eye-shapes, eye-spa-dist, eye-text-leg) were committed and green yet undeliverable, while the family arms every verdict by an EXACT npm pin. The decisive receipt is poststruct#79: `packs/` joins `files` (all six pack dirs now in the tarball), the publish lane's verify job passes `--allowed "packs/"` (the family-default forbidden scan refuses `packs/` by prefix, so the flag de-asserts exactly that drift), and `tests/distribution.test.js` pins the two halves - `files` carries `packs` and every committed pack dir is delivered - so a refactor that drops the whitelist fails here instead of in a consumer's CI. `tests/release-verify.test.js` invokes the same ladder with `--allow packs/`. Patch cut 1.3.0 -> 1.3.1 (a new version is the only way a fixed `files` reaches npm); README status line + `web/package.json` + `web/package-lock.json` moved in the same commit (the census version-truth leg holds them together).
 
 - **The bundle attack class joins the hostile vocabulary (2026-11-01, crashtest#43).** The eye's own crashtest leg (labs/scenarios/eye-cli-contract.js) covered argv, stdio frames, and ledger parse shapes - the bundle flag opened a class it did not touch. Landed `bundle-archive-contract`: 8 hostile shapes against the vendored checksummed lane, each run through the REAL CLI as a subprocess with the cache redirected into a disposable temp dir (EYESTRUCT_BUNDLE_CACHE). The receipts, all measured live first: a symlink-named chrome refuses MISSING_PINNED_BROWSER (only a REGULAR file is an executor); a chrome-less archive refuses MISSING_PINNED_BROWSER; a non-gzip and a truncated gzip both refuse MISSING_INPUT; a missing tarball refuses MISSING_INPUT; hand-built path-traversal members (a hand-assembled USTAR - the tar binary strips leading `../` at compose time, hiding the class from a composed fixture) refuse MISSING_INPUT with zero escapes outside the cache; a forged `pin.browser-bundle: nonsense` refuses MANIFEST_CORRUPT; a well-formed `bundle@<sha>` no cache matches refuses MISSING_PINNED_BROWSER - proving the integrity marker is re-checked on every resolution, never trusted by presence. Leg 52 -> 53 rows, 53/53 REFUSED, 0 exploited. Count re-rippled to every claimant in the same change (AGENTS receipt inventory, web Home + Packs, web/ssr.config.js, the regenerated og card) and the census pin moved 52 -> 53 (tests/census.test.js). Battery 139 pass / 0 fail / 19 honest skips; check green.
@@ -348,3 +351,33 @@ Owner steer: "the index for the /docs/discussions pages doesn't have to be so li
 - **Dates are receipts.** Every date in the table comes from `npm view eyestruct time` (0.9.0 + 1.0.0 = 2026-10-28; 1.1.0 = 2026-11-06; 1.1.1/1.3.0/1.3.1/1.3.2 = 2026-11-13), not from memory.
 - **The test that bites.** A new leg in `tests/docs-seo.test.js`: the index must list exactly the post files, one row each, every row linking the trailing-slash form. Bite proven by dropping the v1.3.1 row (reds), restored.
 - **Gates.** `npm test` 251 (228 pass / 0 fail / 23 skipped) + `npm run check` green.
+
+---
+
+### 2026-11-14 - session: the npm link parity pass
+
+Every family project publishes to npm; the project's own surfaces did not always say so. This session closes that gap and holds it with a test.
+
+- **Surfaces.** The docs footer, the docs nav, and the landing nav each link the npm package where they did not before.
+- **Proof.** A new npm-parity test proves each shipped surface links the published `package.json` name, so a rename or a dropped surface reds instead of shipping a package nobody can find.
+- **Battery + lint:docs green.**
+- **No version bump.**
+
+---
+
+### 2026-12-02 - session: the pins and the docs surfaces audited against the tree
+
+- **Pins.** `poststruct` `1.2.0 -> 1.3.1` (the only family dep behind); `crashtest ^1.4.0`, `freestruct ^1.5.0`, `packstruct 1.1.3`, and web `prestruct ^1.6.0` were already the current cuts. Lock re-resolved; `npm test` 266 (242 pass / 0 fail / 24 skipped) and `npm run check` green.
+- **Web fiction retired.** `AGENTS.md` still described the prestruct git-sha pin, `vite ^5.4.0`, and a required `ssr.noExternal` - all three were stale. The workaround was proven dead, not assumed: `prestruct build` renders 9/9 with the entry removed on prestruct 1.6.0 / vite 8.4, so `web/vite.config.js` drops it and the AGENTS bullet now names the registry pin, the current versions, and the 9/9 receipt.
+- **Docs fiction retired.** `docs/start.md` still listed `packstruct 1.0.0` / `crashtest ^1.1.0` / `freestruct ^1.1.0`; it now lists the tree's pins. `docs/freestruct.config.yml` named 1.2.0 as "the pinned lane version" (it is 1.5.0). `docs/reasons.md` said "The 30 codes freeze" while the table and the lib carry 33; the sentence is numberless now, so the table stays the only count.
+- **Announcements verified, not invented.** The 1.3.2 post is the version on npm (published 2026-11-13), its index row is present, the page serves 200, and the sitemap lists it. The Unreleased 1.4.0 arc has no post on purpose: a post for a version npm does not serve is fiction by promotion. The 1.4.0 cut, when the owner opens the gate, gets the post in the same commit.
+
+---
+
+### 2026-12-02 - session: the 1.4.0 cut
+
+- **Owner gate.** "Let's do it, if eyestruct is good to go we can cut v1.4.0."
+- **Version surfaces.** `package.json`, `package-lock.json`, `web/package.json`, `web/package-lock.json`, and the README status line all read 1.4.0. `CHANGELOG.md` folds the `[Unreleased]` arc under `## [1.4.0] - 2026-12-02` and leaves a fresh empty `[Unreleased]` on top.
+- **Announcement.** `docs/discussions/announcing-v1.4.0.md` lands with the cut, trailing-slash permalink, and its row at the top of `docs/discussions/index.md` (2026-12-02). The post is written against the shipped arc: session capture, overlay-free canon, the walk baseline, the docs SEO repair, and the npm parity gate.
+- **What 1.4.0 carries.** `spot --session` (#121), `overlay: clean` (#78), `walk --json` baseline (#114), the npm parity gate teeth, the release-post backfill + permalink fix + index rework, the npm link parity pass, and the 2026-12-02 pin/docs audit (`poststruct 1.3.1`, the retired `ssr.noExternal`).
+- **Gates.** `npm test` 266 (247 pass / 0 fail / 19 skipped) and `npm run check` green; `prestruct build` 9/9 pages.

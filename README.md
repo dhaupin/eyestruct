@@ -13,6 +13,7 @@ eyestruct gate                                       # CI: exit 1 on unexplained
 eyestruct serve <dir> [--port N]                     # the instance primitive: serve a baked tree, host-shaped headers
 eyestruct spot <url> [--viewport WxH] [--theme T]    # one capture to READ WITH YOUR OWN VISION (agent eyes)
 eyestruct spot <url> --headers labs/.eyes/hdrs       # authenticated capture: send the headers a signed-in browser would
+eyestruct spot --session ws://127.0.0.1:9222/...    # a LIVE page: connect, capture, never navigate or close
 eyestruct mcp                                        # stdio MCP surface, same calls as tools
 ```
 
@@ -53,7 +54,7 @@ The design rulings for all three live in [labs/prd-eyes.md](labs/prd-eyes.md) - 
 
 Full product definition: [labs/prd-eyes.md](labs/prd-eyes.md). If you are an agent, start at [AGENTS.md](AGENTS.md) - the working policies and the map of where things live. The deep surfaces live in the docs ([getting started](https://docs.creadev.org/eyestruct/start), [CLI](https://docs.creadev.org/eyestruct/cli), [MCP](https://docs.creadev.org/eyestruct/mcp), [adapter API](https://docs.creadev.org/eyestruct/adapters), [reason codes](https://docs.creadev.org/eyestruct/reasons), [packs](https://docs.creadev.org/eyestruct/packs), [CI guide](https://docs.creadev.org/eyestruct/ci), [family status](https://docs.creadev.org/eyestruct/status), [agents-vision playbook](https://docs.creadev.org/eyestruct/playbooks/agents-vision/)), and the deploy rig is `.github/workflows/` (battery `test.yml`, the tag-driven release lane `publish.yml` - publish, release, verify, docs lane `docs.yml`, canon lane `eyes-ratify.yml`).
 
-Status: **1.3.2, capture wired and exercised, interfaces frozen.** The full verb line is live (init/look/diff/adopt/ledger/gate/raster/walk/ratify/serve/spot/mcp/lint-packs); both PRD ship receipts ran first-person - a pixels-broken/DOM-clean edit gets caught by `diff` (DIFFERS, named), and a fresh session reads what a surface looks like from `labs/.eyes/` with no browser - see `labs/.eyes-receipt/` and `labs/TASKS.md`. Canon stays CI-cut: committed proposals ride `ratified:false` until the pinned-image lane reproduces them.
+Status: **1.4.0, capture wired and exercised, interfaces frozen.** The full verb line is live (init/look/diff/adopt/ledger/gate/raster/walk/ratify/serve/spot/mcp/lint-packs); both PRD ship receipts ran first-person - a pixels-broken/DOM-clean edit gets caught by `diff` (DIFFERS, named), and a fresh session reads what a surface looks like from `labs/.eyes/` with no browser - see `labs/.eyes-receipt/` and `labs/TASKS.md`. Canon stays CI-cut: committed proposals ride `ratified:false` until the pinned-image lane reproduces them.
 
 ## Surfaces
 
