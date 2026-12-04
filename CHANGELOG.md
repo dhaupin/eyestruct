@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (2026-12-02)
+
+- **An ESM entry, without breaking CJS.** `import eyestruct from 'eyestruct'` now resolves to `lib/index.mjs`, a wrapper that re-exports the CommonJS surface key for key (the `exports` map carries `import`/`require`/`default`). The implementation stays CJS on purpose: the pack campaign loads pack entries with `require()` and the `node >=18` floor cannot `require(esm)`, so a full `type: module` flip would break the packs before it helped a consumer. A parity test (`tests/esm-entry.test.js`) refuses an export that lands in `lib/index.js` without landing in the wrapper.
+
 ### Changed (2026-12-02)
 
 - **Agent time is a house rule.** `AGENTS.md` carries the maintainer policy near the top: stop when done, stop when stuck, spend budget on understanding, leave the trail. It is prose policy, not a battery check (railyard#125).
