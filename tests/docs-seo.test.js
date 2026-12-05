@@ -102,7 +102,7 @@ test('docs seo: the Jekyll layout hands og/canonical to the engine (no hand-writ
   assert.equal(/rel="canonical"/.test(layout), false, 'the layout must not hand-write canonical')
   assert.equal(/name="twitter:/.test(layout), false, 'the layout must not hand-write twitter: tags')
   // <title> rides the ' | ' pipe so extractTitle does not double it into og:title.
-  assert.match(layout, /<title>\{\{ page\.title \| default: site\.title \}\} \| \{\{ site\.title \}\}<\/title>/)
+  assert.match(layout, /<title>\{% if page\.title %\}\{\{ page\.title \}\} \| \{% endif %\}\{\{ site\.title \}\}<\/title>/)
 })
 
 // The release-post permalink law (the SEO gap fixed 2026-11-13). A dotted
