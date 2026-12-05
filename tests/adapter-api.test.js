@@ -40,7 +40,7 @@ test('adapter api: the contract marker + the named-refusal surface carry the tre
   assert.equal(api.version, require('../package.json').version)
   assert.equal(api.FailError, reasons.FailError)
   assert.deepEqual(api.reasonCodes, Object.keys(reasons.CODES))
-  assert.equal(api.reasonCodes.length, 33, 'the adapter surface exposes the same 33 codes the CLI does (UNKNOWN_FLAG joined 2026-10-28, RASTER_CANVAS joined 2026-11-01, ADOPT_TARGET_NOT_ARTIFACT joined 2026-10-29, SESSION_UNREACHABLE + SESSION_NO_PAGE joined 2026-12-02 - all carrier-receipted)')
+  assert.equal(api.reasonCodes.length, 34, 'the adapter surface exposes the same 34 codes the CLI does (UNKNOWN_FLAG joined 2026-10-28, RASTER_CANVAS joined 2026-11-01, RASTER_TOO_LARGE joined 2026-12-02, ADOPT_TARGET_NOT_ARTIFACT joined 2026-10-29, SESSION_UNREACHABLE + SESSION_NO_PAGE joined 2026-12-02 - all carrier-receipted)')
   // One writer of truth per store: the exposed modules ARE the CLI's
   // modules, not copies.
   assert.equal(api.manifest, require('../lib/manifest.js'))

@@ -107,6 +107,11 @@ const CASES = [
       // on committed SVGs is a drift/refusal, never a setup error.
       if (!reasons.CODES.RASTER_CANVAS) return 'RASTER_CANVAS landed in the raster gate without its carrier receipt - the case rides here first'
       if (reasons.CODES.RASTER_CANVAS !== 1) return 'RASTER_CANVAS must keep exit class 1 (drift/refusal)'
+      // RASTER_TOO_LARGE joined 2026-12-02 (the raster byte cap): the parse
+      // bomb is the same drift/refusal class as the canvas bomb, and rides
+      // this carrier receipt before the docs/census move.
+      if (!reasons.CODES.RASTER_TOO_LARGE) return 'RASTER_TOO_LARGE landed in the raster gate without its carrier receipt - the case rides here first'
+      if (reasons.CODES.RASTER_TOO_LARGE !== 1) return 'RASTER_TOO_LARGE must keep exit class 1 (drift/refusal)'
       // ADOPT_TARGET_NOT_ARTIFACT joined 2026-10-29 (creadev receipt): a
       // slot-vs-capture write-time refusal is drift/refusal, never setup.
       if (!reasons.CODES.ADOPT_TARGET_NOT_ARTIFACT) return 'ADOPT_TARGET_NOT_ARTIFACT landed without its carrier receipt - the case rides here first'
