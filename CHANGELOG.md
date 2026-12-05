@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added (2026-12-02)
 
 - **An ESM entry, without breaking CJS.** `import eyestruct from 'eyestruct'` now resolves to `lib/index.mjs`, a wrapper that re-exports the CommonJS surface key for key (the `exports` map carries `import`/`require`/`default`). The implementation stays CJS on purpose: the pack campaign loads pack entries with `require()` and the `node >=18` floor cannot `require(esm)`, so a full `type: module` flip would break the packs before it helped a consumer. A parity test (`tests/esm-entry.test.js`) refuses an export that lands in `lib/index.js` without landing in the wrapper.
+- **A raster byte cap (`RASTER_TOO_LARGE`).** `raster` refuses an artifact over the 2 MiB byte cap before the renderer loads - the canvas cap already stops an allocation bomb, and this stops a parse bomb. The code rides the `eye-adapter` refusal-grammar carrier case first, and `docs/reasons.md` + the census move with it.
 
 ### Fixed (2026-12-02)
 
@@ -16,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The static server refuses non-GET/HEAD.** `serve-dist` answers 405 with `Allow: GET, HEAD` instead of serving the body for POST/PUT.
 - **The bundle extractor lists before it unpacks.** Absolute, drive-lettered, and `..`-carrying tar entries are refused before extraction, so bsdtar (macOS) gets the guard GNU tar already applies.
 - **MCP adopt has CLI parity.** The MCP lane now runs the same escape/shape checks the CLI runs, so it cannot record a slot-name row the CLI would refuse.
+- **`pin.browser-exec` is validated as an executable file.** A committed manifest pin that names a directory or a non-executable path now refuses `MISSING_PINNED_BROWSER` at resolution instead of failing inside the launcher; the manifest is reviewed input, so point it at a browser, never a shell.
 
 ### Changed (2026-12-02)
 
