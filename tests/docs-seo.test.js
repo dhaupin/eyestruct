@@ -51,10 +51,12 @@ function fixture({ ogImage }) {
   )
   if (ogImage) {
     const p = path.join(root, 'docs', 'freestruct.config.yml')
-    const s = fs.readFileSync(p, 'utf8').replace(
-      /^og:\n(\s+type: article\n)/m,
-      'og:\n$1  image: ' + ogImage + '\n'
-    )
+    let s = fs.readFileSync(p, 'utf8')
+    if (/^og:/m.test(s)) {
+      s = s.replace(/^og:\n(\s+type: article\n)/m, 'og:\n$1  image: ' + ogImage + '\n')
+    } else {
+      s += `\nog:\n  type: article\n  image: ${ogImage}\n`
+    }
     fs.writeFileSync(p, s)
   }
   fs.writeFileSync(path.join(root, 'docs', '_site', 'index.html'), PAGE)
@@ -71,8 +73,8 @@ test('docs seo: with no og.image configured the engine ships no og:image (honest
   assert.equal(/property="og:image"/.test(html), false, 'no og:image when the config carries none')
   assert.equal(/name="twitter:image"/.test(html), false, 'no twitter:image when the config carries none')
   // The set that DOES ship still lands, owned by the engine now.
-  assert.match(html, /property="og:title" content="Getting Started \| eyestruct Docs"/)
-  assert.match(html, /property="og:type" content="article"/)
+  assert.match(html, /property="og:title" content="Getting Started \| eyestruct"/)
+  assert.match(html, /property="og:type" content="website"/)
   assert.match(html, /name="twitter:card" content="summary_large_image"/)
 })
 

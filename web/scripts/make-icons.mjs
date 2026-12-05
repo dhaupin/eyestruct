@@ -34,7 +34,7 @@ const potrace = require('potrace')
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PUB = path.join(HERE, '..', 'public')
 const DOCS = path.join(HERE, '..', '..', 'docs')
-const ART = path.join(PUB, 'brand', 'eyestruct-logo.jpg')
+const ART = path.join(PUB, 'brand', 'logo.jpg')
 
 const INK = '#ece6df'          // family ink (warm graphite-surface white)
 const ACCENT = '#45cf83'       // family accent (the jade-green iris)

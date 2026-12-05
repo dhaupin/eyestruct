@@ -34,10 +34,10 @@ export default function AppLayout() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/agents" element={<Agents />} />
           <Route path="/why" element={<Why />} />
           <Route path="/what" element={<What />} />
           <Route path="/about" element={<About />} />
-          <Route path="/agents" element={<Agents />} />
           <Route path="/packs" element={<Packs />} />
           <Route path="/status" element={<Status />} />
           <Route path="/terms" element={<Terms />} />

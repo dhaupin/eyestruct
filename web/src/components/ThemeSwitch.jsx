@@ -5,29 +5,33 @@
  * a CSS rule per theme shows the relevant one - so the prerendered markup
  * and the hydrated markup agree (no hydration mismatch, no flash-of-wrong-icon)
  * and the prerendered HTML carries no JS-dependent first paint either way.
- * The inline bootstrap in index.html applies a persisted dark theme before
+ * The inline bootstrap in index.html applies a persisted light theme before
  * first paint; this component only flips it.
  */
 import { useEffect } from 'react'
+import { THEME_KEY, paperFor } from '../theme.js'
 
-const THEME_KEY = 'eyestruct-theme'
+function currentScheme() {
+  return document.documentElement.dataset.scheme || 'petrol'
+}
+
+function setThemeColor(light) {
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta) meta.setAttribute('content', paperFor(currentScheme(), light))
+}
 
 function toggleTheme() {
   const el = document.documentElement
-  const next = el.dataset.theme === 'dark' ? 'light' : 'dark'
+  const next = el.dataset.theme === 'light' ? 'dark' : 'light'
   el.dataset.theme = next
   try { localStorage.setItem(THEME_KEY, next) } catch { /* private mode: live without persistence */ }
-  const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', next === 'light' ? '#f6f1e7' : '#121011')
+  setThemeColor(next === 'light')
 }
 
 export default function ThemeSwitch() {
   useEffect(() => {
-    // Keep the meta theme-color honest if the bootstrap already flipped to dark.
-    if (document.documentElement.dataset.theme === 'dark') {
-      const meta = document.querySelector('meta[name="theme-color"]')
-      if (meta) meta.setAttribute('content', '#121011')
-    }
+    // Keep the meta theme-color honest if the bootstrap already flipped to light.
+    if (document.documentElement.dataset.theme === 'light') setThemeColor(true)
   }, [])
   return (
     <button type="button" className="theme-switch" onClick={toggleTheme} aria-label="Toggle light/dark mode">
