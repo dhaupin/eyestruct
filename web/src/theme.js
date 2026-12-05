@@ -14,9 +14,10 @@ export const THEME_KEY = site.theme.themeKey
 export const SCHEME_KEY = site.theme.schemeKey
 
 // The shipped presets. Petrol carries no CSS block (it IS the base tokens);
-// the site's default scheme comes from site.config.js.
+// the site's defaults come from site.config.js.
 export const SCHEMES = ['petrol', 'golden', 'jade', 'bestiary']
 export const DEFAULT_SCHEME = site.theme.defaultScheme || 'petrol'
+export const DEFAULT_MODE = site.theme.defaultMode || 'light'
 
 // Each scheme's paper value per half - the one place a scheme touches the
 // browser chrome (the theme-color meta / mobile URL bar).

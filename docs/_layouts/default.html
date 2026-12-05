@@ -97,6 +97,7 @@
         .header-brand .docs-tag { color: var(--ink-soft); font-size: 11px; font-weight: 400; }
         .header-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
         /* The launcher sits immediately LEFT of the menu trigger, always. */
+        .header-right .apps-menu { order: 1; }
         .header-right .hamburger { order: 2; }
         .header-btn { background: none; border: 1px solid transparent; color: var(--ink);
             padding: 8px; cursor: pointer; border-radius: 6px; transition: background .2s;
@@ -203,7 +204,7 @@
            long inline code) pinned the WHOLE page to its min-content width on
            a phone - the H1 clipped, the nav clipped, the table bled off-view.
            display:block + overflow-x:auto makes the table scroll in its own
-           box; the page never moves (the family docs pattern). */
+           box; the page never moves (transcribed from the family shell). */
         table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 14px 0;
             display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         table td code { white-space: nowrap; }
@@ -252,10 +253,10 @@
         // scheme need applying here. Keep the keys in sync with the toggle
         // handlers below and with the landing shell (web/src/theme.js).
         try {
-            var s = localStorage.getItem('{{ site.scheme_key }}') || 'jade';
+            var s = localStorage.getItem('{{ site.scheme_key }}') || '{{ site.default_scheme }}';
             if (s && s !== 'petrol') document.documentElement.dataset.scheme = s;
-            document.documentElement.dataset.theme =
-                localStorage.getItem('{{ site.theme_key }}') === 'dark' ? 'dark' : 'light';
+            var t = localStorage.getItem('{{ site.theme_key }}') || '{{ site.default_mode }}';
+            document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
         } catch (e) {}
     </script>
 </head>
@@ -349,9 +350,9 @@
         try { localStorage.setItem('{{ site.theme_key }}', next); } catch (e) {}
     });
 
-    // Paint-scheme picker (issue #20). Jade is the site default.
+    // Paint-scheme picker (issue #20). The site default comes from _config.yml.
     var schemeSwitch = document.getElementById('schemeSwitch');
-    schemeSwitch.value = document.documentElement.dataset.scheme || 'jade';
+    schemeSwitch.value = document.documentElement.dataset.scheme || '{{ site.default_scheme }}';
     schemeSwitch.addEventListener('change', function () {
         var el = document.documentElement;
         if (this.value === 'petrol') delete el.dataset.scheme;
