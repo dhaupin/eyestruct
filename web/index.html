@@ -56,7 +56,7 @@
         jade:   { dark: '#121011', light: '#f6f1e7' },
         bestiary: { dark: '#12100e', light: '#f4efe6' }
       }
-      var scheme = localStorage.getItem('site-paint-scheme') || 'petrol'
+      var scheme = localStorage.getItem('site-paint-scheme') || 'jade'
       if (paper[scheme] && scheme !== 'petrol') document.documentElement.dataset.scheme = scheme
       var dark = localStorage.getItem('site-theme') === 'dark'
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
