@@ -27,6 +27,7 @@ One row per published release, newest first. The date is the day the tarball lan
 
 | release | published | what it carried |
 | --- | --- | --- |
+| [Announcing v1.5.0](/eyestruct/discussions/announcing-v1.5.0/) | 2026-12-05 | the hardening cut - ESM entry, raster byte cap, serve/bundle input refusals, and a validated browser pin |
 | [Announcing v1.4.0](/eyestruct/discussions/announcing-v1.4.0/) | 2026-12-02 | session capture, overlay-free canon, and the walk baseline - plus the release posts back in the sitemap |
 | [Announcing v1.3.2](/eyestruct/discussions/announcing-v1.3.2/) | 2026-11-13 | the serve SIGINT race fixed at the source - a Ctrl-C landing as the banner prints now exits 0, held by a regression test proven to bite |
 | [Announcing v1.3.1](/eyestruct/discussions/announcing-v1.3.1/) | 2026-11-13 | the packs ride the published tarball again - a packaging fix, so `npm i eyestruct` carries the eye packs it documents |
