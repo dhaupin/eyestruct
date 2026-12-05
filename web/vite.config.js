@@ -1,7 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { createRequire } from 'node:module'
+
+// The root config is CommonJS; read it here (Node) and inject it as a literal
+// so the browser bundle never imports the Node-only CJS bridge.
+const require = createRequire(import.meta.url)
+const site = require('../site.config.js')
 
 export default defineConfig({
+  define: {
+    SITE_CONFIG: JSON.stringify(site),
+  },
   plugins: [react()],
   build: {
     outDir: 'dist',
