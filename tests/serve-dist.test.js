@@ -70,6 +70,24 @@ test('parseHeadersFile: the web/public grammar (block, path line, indented heade
   assert.equal(headersFor(rules, '/assetsh/a.js')['cache-control'], undefined)
 })
 
+test('parseHeadersFile: a malformed name or a control-bearing value refuses by name', () => {
+  assert.throws(() => parseHeadersFile('/x\n  Bad Name: v'), /invalid header name/)
+  assert.throws(() => parseHeadersFile('/x\n  X-Test: a\u0000b'), /control character/)
+  assert.throws(() => parseHeadersFile('/x\n  X-Test: a\rb'), /control character/)
+})
+
+test('served shapes: a non-GET/HEAD method refuses 405 with Allow', async () => {
+  const root = tmpRoot()
+  const server = await createServer({ root })
+  try {
+    const res = await get(server.port, '/index.html', 'POST')
+    assert.equal(res.status, 405)
+    assert.equal(res.headers.allow, 'GET, HEAD')
+  } finally {
+    await server.close()
+  }
+})
+
 test('served shapes: a known file answers 200 with a derived content type', async () => {
   const root = tmpRoot()
   const server = await createServer({ root })
