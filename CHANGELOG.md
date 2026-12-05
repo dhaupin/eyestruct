@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **An ESM entry, without breaking CJS.** `import eyestruct from 'eyestruct'` now resolves to `lib/index.mjs`, a wrapper that re-exports the CommonJS surface key for key (the `exports` map carries `import`/`require`/`default`). The implementation stays CJS on purpose: the pack campaign loads pack entries with `require()` and the `node >=18` floor cannot `require(esm)`, so a full `type: module` flip would break the packs before it helped a consumer. A parity test (`tests/esm-entry.test.js`) refuses an export that lands in `lib/index.js` without landing in the wrapper.
 
+### Fixed (2026-12-02)
+
+- **The `_headers` parse refuses instead of crashing.** A malformed header name or a control-bearing value made `res.writeHead` throw on every request (a committed `_headers` could DoS the loopback server); it now refuses at parse time (`BAD_FLAG_VALUE` / `UNSAFE_TEXT`).
+- **The static server refuses non-GET/HEAD.** `serve-dist` answers 405 with `Allow: GET, HEAD` instead of serving the body for POST/PUT.
+- **The bundle extractor lists before it unpacks.** Absolute, drive-lettered, and `..`-carrying tar entries are refused before extraction, so bsdtar (macOS) gets the guard GNU tar already applies.
+- **MCP adopt has CLI parity.** The MCP lane now runs the same escape/shape checks the CLI runs, so it cannot record a slot-name row the CLI would refuse.
+
 ### Changed (2026-12-02)
 
 - **Agent time is a house rule.** `AGENTS.md` carries the maintainer policy near the top: stop when done, stop when stuck, spend budget on understanding, leave the trail. It is prose policy, not a battery check (railyard#125).
