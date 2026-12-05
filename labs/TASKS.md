@@ -386,3 +386,13 @@ Every family project publishes to npm; the project's own surfaces did not always
 
 - `AGENTS.md` carries the Agent time policy (railyard#125) near the top, before the working-policies list. Prose policy, not a battery check.
 - Gates: `npm test` and `npm run check` green.
+
+---
+
+### 2026-12-05 - session: the 1.5.0 cut
+
+- **Owner gate.** "Let's do it, cut new version pls."
+- **Version surfaces.** `package.json`, `package-lock.json`, `web/package.json`, `web/package-lock.json`, and the README status line all read 1.5.0. `CHANGELOG.md` folds the `[Unreleased]` arc under `## [1.5.0] - 2026-12-05` and leaves a fresh empty `[Unreleased]` on top.
+- **Announcement.** `docs/discussions/announcing-v1.5.0.md` lands with the cut, trailing-slash permalink, and its row at the top of `docs/discussions/index.md` (2026-12-05). The post is written against the shipped arc: the ESM entry, the raster byte cap, the serve/bundle input refusals, the MCP adopt parity, and the validated `pin.browser-exec`.
+- **What 1.5.0 carries.** The ESM entry (`lib/index.mjs`, #130), `RASTER_TOO_LARGE` as the 34th code, the `_headers` parse refusal, the `serve-dist` 405, the tar-slip pre-scan, the MCP adopt parity, and the `pin.browser-exec` executable check (#133). The puppeteer-core cut to 25.19.0 rides the same line.
+- **Gates.** `npm test` 276 (253 pass / 0 fail / 23 skipped) and `npm run check` green; `node scripts/release-notes.cjs 1.5.0` extracts the section.
