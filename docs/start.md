@@ -28,7 +28,7 @@ What the install brings and why:
 
 | piece | pinned as | needed for |
 |---------|-------------|--------------|
-| packstruct | exact `1.1.3` | the pack campaign lint + conformance audit |
+| packstruct | exact `1.1.4` | the pack campaign lint + conformance audit |
 | crashtest | `^1.4.0` | the adversarial CI leg (`crashtest run`) |
 | freestruct | `^1.5.0` | the docs post-build layer (CI, not the CLI) |
 
