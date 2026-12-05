@@ -30,9 +30,8 @@ const NPM = `https://www.npmjs.com/package/${pkg.name}`
 // several surfaces, and a gate satisfied by whichever one happens to carry a
 // link cannot notice the one that lost it.
 const REQUIRED = [
+  'site.config.js',
   'docs/_layouts/default.html',
-  'docs/_data/nav.yml',
-  'web/src/components/navItems.js',
 ]
 
 const LITERAL = /https:\/\/www\.npmjs\.com\/package\/([a-z0-9@/_.-]+)/gi
