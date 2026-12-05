@@ -7,7 +7,9 @@
  * holds the line. Re-exported through one file so the deep relative path to
  * the root config appears exactly once.
  */
-import site from '../../site.config.mjs'
+// Vite injects the root site.config.js as SITE_CONFIG (see web/vite.config.js);
+// importing site.config.mjs here would pull node:module into the browser bundle.
+const site = SITE_CONFIG
 
 export default site
 
