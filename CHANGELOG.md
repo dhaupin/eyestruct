@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
+1.5.0 is the hardening cut. The package gains an ESM entry without giving up CJS, `raster` refuses an artifact over the byte cap before the renderer loads, the static server and the bundle extractor refuse malformed input instead of crashing or unpacking it, a committed `pin.browser-exec` is validated as an executable file, and the MCP adopt lane reaches CLI parity. No existing verb, tool, schema, or reason code is removed or re-spelled; the additions are additive, and the reason table gains one code.
+
 ### Added (2026-12-02)
 
 - **An ESM entry, without breaking CJS.** `import eyestruct from 'eyestruct'` now resolves to `lib/index.mjs`, a wrapper that re-exports the CommonJS surface key for key (the `exports` map carries `import`/`require`/`default`). The implementation stays CJS on purpose: the pack campaign loads pack entries with `require()` and the `node >=18` floor cannot `require(esm)`, so a full `type: module` flip would break the packs before it helped a consumer. A parity test (`tests/esm-entry.test.js`) refuses an export that lands in `lib/index.js` without landing in the wrapper.
