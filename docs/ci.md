@@ -114,7 +114,7 @@ The gate reasons over git state and the ledger alone, so it is the only capture-
 
 For a CMS or any non-static target, the shape the first consumer wiring settled on generalizes: CI holds the browserless `gate`; captures live in a sandbox that can bake and serve the real site; the canon cut rides the manual `eyes-ratify` dispatch, so a deciding dispatch and a proposing dispatch are never the same run (the recipe is dhaupin/khf-wp `qa/eyes/`, a mu-plugin freeze armed by the run wrapper, put -> drive -> unlink).
 
-## The docs lane (docs.yml, docs/ paths)
+## The docs lane (docs-deploy.yml, docs/ paths)
 
 ```text
 Jekyll build (Jekyll 4.3, kramdown + rouge)

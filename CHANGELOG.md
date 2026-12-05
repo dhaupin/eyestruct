@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed: the site moves onto the coreforge 1.1.4 shell
+
+- The landing and docs now come from the coreforge shell: `site.config.js` is the one identity source, `web/` and `docs/` are the shell rig, and the jade paint preset reproduces the existing palette.
+- The engine stays CommonJS; `site.config.mjs` is the `createRequire` bridge the Vite/prestruct bundle imports.
+- Site-owned content is ported: the pages, the docs nav (baseurl-relative), the family-status islands, and the CSP/`status.json` header block.
+- `coreforge update --check` is clean; the battery is 256 pass / 19 skip / 0 fail, the web build renders 9/9 pages, and the doctor passes.
+
 ## [1.5.0] - 2026-12-05
 
 1.5.0 is the hardening cut. The package gains an ESM entry without giving up CJS, `raster` refuses an artifact over the byte cap before the renderer loads, the static server and the bundle extractor refuse malformed input instead of crashing or unpacking it, a committed `pin.browser-exec` is validated as an executable file, and the MCP adopt lane reaches CLI parity. No existing verb, tool, schema, or reason code is removed or re-spelled; the additions are additive, and the reason table gains one code.

@@ -1,48 +1,41 @@
-# eyestruct docs nav (single nav source; the layout reads site.data.nav)
-# URLs are deployment paths (baseurl-prefixed), matched 1:1 against each
-# page's frontmatter permalink - scripts/check-docs-*.cjs hold this honest.
+# docs nav (single nav source; the layout reads site.data.nav)
+# URLs are baseurl-relative: the layout prepends site.baseurl.
 
 - title: Start
   items:
     - title: Home
-      url: /eyestruct/
+      url: /
     - title: Getting started
-      url: /eyestruct/start
+      url: /start
     - title: Why
-      url: /eyestruct/why
+      url: /why
     - title: What
-      url: /eyestruct/what
+      url: /what
     - title: About
-      url: /eyestruct/about
+      url: /about
 - title: Reference
   items:
     - title: CLI reference
-      url: /eyestruct/cli
+      url: /cli
     - title: MCP reference
-      url: /eyestruct/mcp
+      url: /mcp
     - title: Adapter API
-      url: /eyestruct/adapters
+      url: /adapters
     - title: Reason codes
-      url: /eyestruct/reasons
+      url: /reasons
     - title: Environment reference
-      url: /eyestruct/env
+      url: /env
     - title: Packs
-      url: /eyestruct/packs
+      url: /packs
     - title: Family status dialect
-      url: /eyestruct/status
+      url: /status
     - title: Release announcements
-      url: /eyestruct/discussions
+      url: /discussions
     - title: PRD
-      url: /eyestruct/labs/prd-eyes
+      url: /labs/prd-eyes
 - title: Operate
   items:
     - title: CI guide
-      url: /eyestruct/ci
+      url: /ci
     - title: Playbooks
-      url: /eyestruct/playbooks
-- title: Family
-  items:
-    - title: Product site
-      url: https://eyestruct.creadev.org/
-    - title: npm
-      url: https://www.npmjs.com/package/eyestruct
+      url: /playbooks

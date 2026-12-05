@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,8 +10,13 @@
     The npm prestruct engine's inject-brand pass populates these tags at
     build time from ssr.config.js (`prestruct build`):
 
-      title, description, author, keywords, canonical,
+      the title tag, description, author, keywords, canonical,
       Open Graph, Twitter Card, JSON-LD.
+
+    (The comment avoids the literal title markup on purpose: prestruct's
+    duplicate-title audit check is comment-blind -- a raw tag-name count --
+    so this prose would read as a second title element and fail the build.
+    The crashtest shell carries the same wording for the same reason.)
 
     The placeholder values below give the inject regex something to match.
     They are replaced before the site is deployed -- never served as-is.
@@ -23,7 +28,7 @@
   <meta name="description" content="" />
   <meta name="keywords"    content="" />
   <meta name="author"      content="" />
-  <meta name="robots"      content="index, follow" />
+  <meta name="robots"      content="index, follow, max-image-preview:large" />
   <link rel="canonical"    href="https://your-site.example.com/" />
 
   <!--
@@ -36,18 +41,26 @@
   <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta name="theme-color" content="#f6f1e7" />
+  <meta name="theme-color" content="#edf3f2" />
 
   <script>
-    // Theme bootstrap: apply a persisted dark theme before the stylesheet
-    // paints (the default tokens are light). Non-critical: wrapped in try in
-    // case storage is unavailable (private mode). Keep in sync with
-    // src/components/ThemeSwitch.jsx (the key name and the meta color values).
+    // Theme + paint-scheme bootstrap: the default tokens are light/petrol; apply
+    // a persisted dark theme and a persisted paint scheme before the stylesheet
+    // paints. Non-critical: wrapped in try in case storage is unavailable
+    // (private mode). Keep the keys and the paper map in sync with src/theme.js,
+    // ThemeSwitch.jsx, and SchemeSwitch.jsx (the meta color depends on BOTH axes).
     try {
-      if (localStorage.getItem('eyestruct-theme') === 'dark') {
-        document.documentElement.dataset.theme = 'dark'
-        document.currentScript.previousElementSibling.setAttribute('content', '#121011')
+      var paper = {
+        petrol: { dark: '#0a1113', light: '#edf3f2' },
+        golden: { dark: '#121011', light: '#f6f1e7' },
+        jade:   { dark: '#121011', light: '#f6f1e7' }
       }
+      var scheme = localStorage.getItem('site-paint-scheme') || 'petrol'
+      if (paper[scheme] && scheme !== 'petrol') document.documentElement.dataset.scheme = scheme
+      var dark = localStorage.getItem('site-theme') === 'dark'
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      var p = (paper[scheme] || paper.petrol)[dark ? 'dark' : 'light']
+      document.currentScript.previousElementSibling.setAttribute('content', p)
     } catch (e) {}
   </script>
 
