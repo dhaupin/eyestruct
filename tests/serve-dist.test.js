@@ -39,6 +39,7 @@ function tmpRoot() {
   fs.writeFileSync(path.join(root, 'status.html'), '<h1>status</h1>')
   fs.mkdirSync(path.join(root, 'assets', 'nested'), { recursive: true })
   fs.writeFileSync(path.join(root, 'assets', 'nested', 'a.js'), 'console.log(1)')
+  fs.writeFileSync(path.join(root, 'assets', 'nested', 'a.mjs'), 'export default 1')
   fs.writeFileSync(path.join(root, 'secret.txt'), 'outside only')
   return root
 }
@@ -95,6 +96,20 @@ test('served shapes: a known file answers 200 with a derived content type', asyn
     const res = await get(server.port, '/status.html')
     assert.equal(res.status, 200)
     assert.match(res.headers['content-type'], /^text\/html/)
+  } finally {
+    await server.close()
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('served shapes: module scripts use the JavaScript MIME, not octet-stream', async () => {
+  const root = tmpRoot()
+  const server = await createServer({ root })
+  try {
+    const res = await get(server.port, '/assets/nested/a.mjs')
+    assert.equal(res.status, 200)
+    assert.equal(res.headers['content-type'], 'text/javascript; charset=utf-8')
+    assert.match(res.body, /export default 1/)
   } finally {
     await server.close()
     fs.rmSync(root, { recursive: true, force: true })
