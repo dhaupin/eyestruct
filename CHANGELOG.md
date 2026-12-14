@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed: the shell is coreforge 1.5.1, and the CommonJS bridge retires
+
+- `coreforge update` took 1.1.6 -> 1.5.1 in one pass: the current docs shell, the resolved theme pack, `docs/assets/site.css` as the site's own seam, `docs/theme.md`, and the shell's CLI reference (the site's own `docs/cli.md` wins the `cli/` permalink).
+- **The CJS workaround is gone.** `web/vite.config.js` and `web/src/site.js` had been forked to `require()` the CommonJS root config and inject it as `SITE_CONFIG`, because the shell could not inline a CJS config. Since the shell now consumes the generated ESM view (`web/src/site.config.js`, written by `coreforge sync`), both files are the shell's again, and the site gains the `head.html` injection point and the `mount.path` base it was missing.
+- The 1.5 entry points import site-owned page registries that `update` cannot seed, so `web/src/pages/routes.jsx` (this site's nine routes, moved out of `AppLayout.jsx`), `pages/layout.jsx`, `pages/shell.jsx`, `pages/nav.js`, `pages/seo.js` and `web/src/pages.css` are authored here. `AppLayout.jsx` is the shell's again.
+- Receipts: census `forked` -> `template`, `doctor` 23 gates 0 fails, build renders 9/9 pages, battery 275 tests / 256 pass / 0 fail (19 skipped).
 ### Changed: the site moves onto the coreforge 1.1.4 shell
 
 - The landing and docs now come from the coreforge shell: `site.config.js` is the one identity source, `web/` and `docs/` are the shell rig, and the jade paint preset reproduces the existing palette.
