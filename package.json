@@ -67,8 +67,8 @@
     "coreforge": "1.5.1",
     "crashtest": "^1.4.0",
     "freestruct": "^1.5.0",
-    "packstruct": "1.1.4",
-    "poststruct": "1.3.1"
+    "packstruct": "1.1.5",
+    "poststruct": "1.5.0"
   },
   "dependencies": {
     "puppeteer-core": "25.19.0"
