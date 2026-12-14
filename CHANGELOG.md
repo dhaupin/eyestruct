@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed: the shell is coreforge 1.7.0, and its CLI reference moved to `shell-cli/`
+
+- `coreforge update` took 1.6.0 -> 1.7.0. The shell's CLI reference no longer claims `cli/` - that path is this tree's own command surface - so it ships at `docs/shell-cli.md` (`shell-cli/`), and this page links to it.
+- The shell's `.gitignore` is site-owned now, so the tree's own ignore rules survive an update.
+- Receipts: `npm run check` green - battery, docs frontmatter/links/style, packs conformance (10/10), `sync:check`.
+
 ### Changed: the shell is coreforge 1.5.1, and the CommonJS bridge retires
 
 - `coreforge update` took 1.1.6 -> 1.5.1 in one pass: the current docs shell, the resolved theme pack, `docs/assets/site.css` as the site's own seam, `docs/theme.md`, and the shell's CLI reference (the site's own `docs/cli.md` wins the `cli/` permalink).

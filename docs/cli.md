@@ -83,3 +83,7 @@ At 1.0.0 this surface freezes until 2.x, and then it holds the semver way. Withi
 - **Counts cannot drift.** The battery's count census (`tests/census.test.js`, eyestruct#10 item 3) compares every hand-copied count-claim on the audited docs/meta surfaces against the live ledgers and the source tables, so the stale-26 drift class fails CI instead of waiting for a walk to catch it.
 - **The contract clamp (2026-10-28).** Four de-facto surfaces joined the freeze, each named and leg-held in one commit: the package `exports` map (`eyestruct`, `eyestruct/lib/index.js`, and `eyestruct/package.json` resolve; every other deep path refuses at the package level), the env-var inventory ([environment reference](/eyestruct/env), derived from source and pinned by the battery), the `--json` machine-output shapes of the ok-writing verbs (key snapshots in `tests/contract.test.js`: `init`, `ledger list`/`show`, `gate`, `adopt`, `raster`, and the `serve` starter's view - `lint-packs` passes `--json` through to packstruct's own shape, and a field rename is a named failure, never a silent consumer break), and the manifest
   + ledger schema jails (corruption variants refuse by name - `MANIFEST_CORRUPT`, `LEDGER_CORRUPT`, `UNSAFE_PATH` - so the schemas hold a test, not just prose).
+
+## The shell's own verbs
+
+eyestruct is stamped from coreforge, and the shell's verbs - `create`, `sync`, `build`, `update`, `check`, `doctor` - are documented on [the shell's CLI page](/eyestruct/shell-cli/). This page is eyestruct's own command surface.
