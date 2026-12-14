@@ -21,7 +21,7 @@ export default function Terms() {
 
         <p className="eyebrow">
           Plain language, no theater: what you may do, what nobody promises,
-          and where the binding text actually lives.
+          and where the binding text lives.
         </p>
         <p className="web-version">
           Web version 2026-10-28. The long form is the MIT license text in

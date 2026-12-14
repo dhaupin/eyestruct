@@ -44,7 +44,7 @@ export default function Why() {
             A UI regression is the class of bug no unit test catches: the build
             is green, the assertions pass, and the page renders wrong. A human
             reviewer sees the diff only if someone looked. An agent that ships
-            code cannot see the page it just changed.
+            code cannot see the page it changed.
           </p>
           <p className="lede" style={{ marginTop: 8 }}>
             The fix is not more screenshots. It is a committed visual memory:

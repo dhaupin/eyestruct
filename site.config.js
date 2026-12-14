@@ -108,7 +108,7 @@ module.exports = {
     { id: "govstruct", name: "Govstruct", url: "https://govstruct.creadev.org", blurb: "The controller layer: one manifest of members, one render surface per shape, one doctor that verifies suite truth." },
     { id: "memstruct", name: "Memstruct", url: "https://memstruct.creadev.org", blurb: "The memory interchange: one record format and one merge contract, so any two memory systems exchange memory without a rewrite." },
     { id: "gamestruct", name: "Gamestruct", url: "https://gamestruct.creadev.org", blurb: "One semantic tree, two lanes: the same named, role-tagged nodes serve a human on a screen reader and a machine agent, with one event stream." },
-    { id: "prestruct", name: "Prestruct", url: "https://prestruct.creadev.org", blurb: "Build-time prerendering and structured-data injection: one index.html per route, one sitemap." },
+    { id: "prestruct", name: "Prestruct", url: "https://prestruct.creadev.org", blurb: "Build-time prerendering and structured-data injection: one baked page per route, one sitemap." },
     { id: "freestruct", name: "Freestruct", url: "https://freestruct.creadev.org", blurb: "The after-build SEO layer: runs and injects over the baked output, basePath aware." },
     { id: "gistory", name: "Gistory", url: "https://gistory.creadev.org", blurb: "The prompt keeper and the prototype factory: staging trees plus the ferry that lands proven blocks." },
     { id: "stegoframe", name: "Stegoframe", url: "https://stegoframe.creadev.org", blurb: "A steganography frame for carrying payloads inside images." },
@@ -143,7 +143,7 @@ module.exports = {
       meta: {
         title: 'Agents | eyestruct',
         description:
-          'The agents-vision loop: serve the baked tree, spot it, read the pixels with your own vision, act, re-spot. One command, one capture, a file path you can open - candidate-only, canon stays CI-cut.',
+          'The agents-vision loop: serve the baked tree, spot it, read the pixels with your own vision, act, re-spot - candidate-only, canon stays CI-cut.',
       },
     },
     {
@@ -202,7 +202,8 @@ module.exports = {
       changefreq: 'yearly',
       meta: {
         title: 'Terms | eyestruct',
-        description: 'Terms of use for eyestruct and this site.',
+        description:
+          'Terms of use for eyestruct and this site: MIT-licensed tool, no warranty, no support contract, and you own what you capture.',
       },
     },
     {

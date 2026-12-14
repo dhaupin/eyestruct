@@ -42,7 +42,7 @@ export default function Status() {
       <section className="section">
         <div className="wrap">
           <pre-island data-pre-island="gate-status" data-pre-load="idle">
-            <span className="island-loading">Reading the committed ledgers on main (packs/eye-ledger.json, labs/crashledger.json)...</span>
+            <span className="island-loading">Reading the committed ledgers on main (<code>packs/eye-ledger.json</code>, <code>labs/crashledger.json</code>)...</span>
           </pre-island>
         </div>
       </section>

@@ -33,6 +33,12 @@ jobs:
       - run: npm ci --no-fund --no-audit
       - run: npm test
       - run: npm run check
+      # The shipped leg, which nothing here ran before: `coreforge build`
+      # bakes the tree and poststruct audits what shipped - prose budget 0,
+      # so the copy cannot drift back to bare filenames and filler words
+      # (eyestruct#156). The build is what a deploy does; running it here is
+      # the only way the gate ever has teeth.
+      - run: npm run build
       # The raster gate, dogfooded: every committed renderable the sites
       # and the eyes home wear (icons) parses strict + rasterizes + clears
       # the byte-size floor. MVP-5 receipt; MISSING_RENDER refuses honestly
