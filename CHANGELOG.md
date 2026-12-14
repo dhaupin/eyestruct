@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed: `serve` gives `.mjs` the JavaScript MIME
+
+- `lib/serve-dist.js` mapped `.js` to `text/javascript` but left `.mjs` at `application/octet-stream`. A module script fetched from `eyestruct serve` therefore failed closed under a host `X-Content-Type-Options: nosniff` policy. `.mjs` now shares the `.js` MIME, with a served-contract leg that issues a real HTTP request for a module fixture.
+- Receipt: `node --test tests/serve-dist.test.js` - 9 pass / 0 fail.
+
 ### Changed: the shell is coreforge 1.7.0, and its CLI reference moved to `shell-cli/`
 
 - `coreforge update` took 1.6.0 -> 1.7.0. The shell's CLI reference no longer claims `cli/` - that path is this tree's own command surface - so it ships at `docs/shell-cli.md` (`shell-cli/`), and this page links to it.
