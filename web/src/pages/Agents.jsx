@@ -31,7 +31,7 @@ export default function Agents() {
           <p className="lede">
             A UI change ships unchecked because nobody in the loop looked.
             eyestruct closes that: one command captures real pixels of what
-            you just built and hands you the file path, the agent reads it
+            you built and hands you the file path, the agent reads it
             with its own vision, fixes what it saw, and re-spots until the
             page reads clean. Claims stay prose. Receipts stay pixels.
           </p>

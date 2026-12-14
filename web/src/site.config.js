@@ -163,7 +163,7 @@ const site = {
       "id": "prestruct",
       "name": "Prestruct",
       "url": "https://prestruct.creadev.org",
-      "blurb": "Build-time prerendering and structured-data injection: one index.html per route, one sitemap."
+      "blurb": "Build-time prerendering and structured-data injection: one baked page per route, one sitemap."
     },
     {
       "id": "freestruct",
@@ -242,7 +242,7 @@ const site = {
       "changefreq": "monthly",
       "meta": {
         "title": "Agents | eyestruct",
-        "description": "The agents-vision loop: serve the baked tree, spot it, read the pixels with your own vision, act, re-spot. One command, one capture, a file path you can open - candidate-only, canon stays CI-cut."
+        "description": "The agents-vision loop: serve the baked tree, spot it, read the pixels with your own vision, act, re-spot - candidate-only, canon stays CI-cut."
       }
     },
     {
@@ -296,7 +296,7 @@ const site = {
       "changefreq": "yearly",
       "meta": {
         "title": "Terms | eyestruct",
-        "description": "Terms of use for eyestruct and this site."
+        "description": "Terms of use for eyestruct and this site: MIT-licensed tool, no warranty, no support contract, and you own what you capture."
       }
     },
     {

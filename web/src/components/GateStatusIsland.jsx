@@ -74,7 +74,7 @@ export default function GateStatusIsland() {
   }, [])
 
   if (state.status === 'loading') {
-    return <p className="island-loading">Reading the committed ledgers on main (packs/eye-ledger.json, labs/crashledger.json)...</p>
+    return <p className="island-loading">Reading the committed ledgers on main (<code>packs/eye-ledger.json</code>, <code>labs/crashledger.json</code>)...</p>
   }
 
   if (state.status === 'error') {
